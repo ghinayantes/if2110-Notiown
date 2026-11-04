@@ -1,0 +1,147 @@
+#include "adt/header/sederhana/string.h"
+#include <stdio.h>
+
+int lulus = 0;
+int gagal = 0;
+
+void cek(const char *nama, int kondisi) {
+    if (kondisi) {
+        lulus++;
+        printf("[PASS] %s\n", nama);
+    } else {
+        gagal++;
+        printf("[FAIL] %s\n", nama);
+    }
+}
+
+/* Mengisi s dengan n karakter c, lalu '\0' (s harus berukuran >= n + 1) */
+void isi(char *s, int n, char c) {
+    int i;
+    for (i = 0; i < n; i++) {
+        s[i] = c;
+    }
+    s[n] = '\0';
+}
+
+/* true jika s berisi tepat n karakter c lalu '\0' */
+int utuh(const char *s, int n, char c) {
+    int i;
+    for (i = 0; i < n; i++) {
+        if (s[i] != c) {
+            return 0;
+        }
+    }
+    return s[n] == '\0';
+}
+
+/* strtoint harus berhasil dan menghasilkan nilai harap */
+void cek_valid(const char *nama, const char *input, int harap) {
+    int hasil = -1;
+    int ok = strtoint(input, &hasil);
+    if (ok && hasil == harap) {
+        lulus++;
+        printf("[PASS] strtoint %s -> %d\n", nama, harap);
+    } else {
+        gagal++;
+        printf("[FAIL] strtoint %s (ok=%d, hasil=%d)\n", nama, ok, hasil);
+    }
+}
+
+/* strtoint harus menolak, dan *hasil tidak boleh berubah */
+void cek_tolak(const char *nama, const char *input) {
+    int hasil = -1;
+    int ok = strtoint(input, &hasil);
+    if (!ok && hasil == -1) {
+        lulus++;
+        printf("[PASS] strtoint %s ditolak\n", nama);
+    } else {
+        gagal++;
+        printf("[FAIL] strtoint %s (ok=%d, hasil=%d)\n", nama, ok, hasil);
+    }
+}
+
+void test_strcomp(void) {
+    printf("== strcomp ==\n");
+    cek("sama -> 0", strcomp("abc", "abc") == 0);
+    cek("kosong vs kosong -> 0", strcomp("", "") == 0);
+    cek("abc < abd -> negatif", strcomp("abc", "abd") < 0);
+    cek("abd > abc -> positif", strcomp("abd", "abc") > 0);
+    cek("prefix: ab < abc", strcomp("ab", "abc") < 0);
+    cek("prefix: abc > ab", strcomp("abc", "ab") > 0);
+    cek("kosong < a", strcomp("", "a") < 0);
+    cek("karakter > 127 dianggap unsigned", strcomp("\xE9", "a") > 0);
+}
+
+void test_strequal(void) {
+    printf("== strequal ==\n");
+    cek("sama -> true", strequal("abc", "abc"));
+    cek("kosong sama kosong -> true", strequal("", ""));
+    cek("beda -> false", !strequal("abc", "abd"));
+    cek("prefix -> false", !strequal("ab", "abc"));
+}
+
+void test_isstrempty(void) {
+    printf("== isstrempty ==\n");
+    cek("kosong -> true", isstrempty(""));
+    cek("tidak kosong -> false", !isstrempty("a"));
+    cek("spasi bukan kosong", !isstrempty(" "));
+}
+
+void test_strcopy(void) {
+    char dest[MAX_LEN + 1];
+    char src[2 * MAX_LEN + 11];
+
+    printf("== strcopy ==\n");
+
+    isi(dest, MAX_LEN, 'x');
+    cek("biasa: mengembalikan dest", strcopy(dest, "halo") == dest);
+    cek("biasa: isi tersalin", strequal(dest, "halo"));
+
+    cek("kosong: mengembalikan dest", strcopy(dest, "") == dest);
+    cek("kosong: dest jadi kosong", isstrempty(dest));
+
+    isi(src, MAX_LEN, 'a');
+    cek("panjang MAX_LEN: diterima", strcopy(dest, src) == dest);
+    cek("panjang MAX_LEN: isi tersalin", strequal(dest, src));
+
+    isi(dest, MAX_LEN, 'x');
+    isi(src, MAX_LEN + 1, 'a');
+    cek("panjang MAX_LEN+1: ditolak (NULL)", strcopy(dest, src) == NULL);
+    cek("panjang MAX_LEN+1: dest tidak berubah", utuh(dest, MAX_LEN, 'x'));
+
+    isi(src, 2 * MAX_LEN + 10, 'a');
+    cek("sangat panjang: ditolak (NULL)", strcopy(dest, src) == NULL);
+    cek("sangat panjang: dest tidak berubah", utuh(dest, MAX_LEN, 'x'));
+}
+
+void test_strtoint(void) {
+    printf("== strtoint ==\n");
+    cek_valid("\"0\"", "0", 0);
+    cek_valid("\"7\"", "7", 7);
+    cek_valid("\"123\"", "123", 123);
+    cek_valid("\"007\" (nol di depan)", "007", 7);
+    cek_valid("\"2147483647\" (MAX_INT)", "2147483647", 2147483647);
+
+    cek_tolak("string kosong", "");
+    cek_tolak("\"12a\"", "12a");
+    cek_tolak("\"a12\"", "a12");
+    cek_tolak("\"1 2\"", "1 2");
+    cek_tolak("\"-5\"", "-5");
+    cek_tolak("\"+5\"", "+5");
+    cek_tolak("\" 5\" (spasi di depan)", " 5");
+    cek_tolak("\"5\\n\" (newline di belakang)", "5\n");
+    cek_tolak("\"2147483648\" (MAX_INT + 1)", "2147483648");
+    cek_tolak("\"2147483650\"", "2147483650");
+    cek_tolak("\"99999999999\"", "99999999999");
+}
+
+int main(void) {
+    test_strcomp();
+    test_strequal();
+    test_isstrempty();
+    test_strcopy();
+    test_strtoint();
+
+    printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
+    return gagal == 0 ? 0 : 1;
+}
