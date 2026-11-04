@@ -42,6 +42,21 @@ int listLength(LinkedList list);
         Data blok tidak disalin atau diubah. */
 boolean insertList(LinkedList *list, struct Block *block, int posisi);
 
+/* Menghapus satu node dan mengembalikan referensi blok melalui *block.
+   I.S. list tidak NULL; *list valid; node berasal dari insertList.
+        Jika block tidak NULL, menunjuk variabel keluaran di luar node list.
+   F.S. Posisi 1..n dan block tidak NULL: node dibebaskan, *block diisi, hasil true.
+        Jika gagal, hasil false; list dan variabel keluaran tidak berubah.
+        Data blok tidak dibebaskan atau diubah. */
+boolean deleteList(LinkedList *list, int posisi, struct Block **block);
+
+/* Memindahkan node dalam list yang sama; tujuan adalah posisi akhir node.
+   I.S. list tidak NULL; *list sudah diinisialisasi dan valid.
+   F.S. Jika asal dan tujuan dalam 1..n, node dipindahkan dan hasil true.
+        Posisi sama tetap berhasil. Jika tidak valid, hasil false; list tetap.
+        Tidak ada alokasi/pembebasan; jumlah node dan data blok tidak berubah. */
+boolean moveList(LinkedList *list, int asal, int tujuan);
+
 /* Mengosongkan list dan membebaskan seluruh node milik list.
    I.S. list tidak NULL; *list sudah diinisialisasi dan valid;
         seluruh node berasal dari insertList dan hanya dimiliki list ini.
