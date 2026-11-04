@@ -142,7 +142,7 @@ static void testDeleteList(void) {
     clearList(&list);
 }
 
-/* Mengecek penghapusan tidak valid menjaga list dan variabel keluaran. */
+/* Mengecek penghapusan tidak valid menjaga list dan variabel output. */
 static void testDeleteListTolak(void) {
     LinkedList list;
     struct Block blok = {1}, penanda = {9};
