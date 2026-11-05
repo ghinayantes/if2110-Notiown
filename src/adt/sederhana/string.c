@@ -27,6 +27,14 @@ int strcomp(const char *str1, const char *str2) {
 }
 /* referensi: https://en.wikibooks.org/wiki/C_programming/String_manipulation */
 
+int strlength(const char *str) {
+    int n = 0;
+    while (str[n] != '\0') {
+        n++;
+    }
+    return n;
+}
+
 boolean strequal(const char *str1, const char *str2) {
     return strcomp(str1, str2) == 0;
 }

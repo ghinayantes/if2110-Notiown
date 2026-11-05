@@ -20,6 +20,11 @@ char *strcopy(char *str1, const char *str2);
    (perbandingan leksikografis, karakter dianggap unsigned char). */
 int strcomp(const char *str1, const char *str2);
 
+/* Menghitung panjang string, tidak termasuk '\0' */
+/* Prekondisi: str tidak NULL, berakhir dengan '\0' */
+/* Mengembalikan jumlah karakter sebelum '\0' */
+int strlength(const char *str);
+
 /* I.S. str1 dan str2 tidak NULL dan diakhiri '\0'.
    Mengembalikan true jika str1 dan str2 sama persis. */
 boolean strequal(const char *str1, const char *str2);
