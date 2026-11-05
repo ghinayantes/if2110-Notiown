@@ -65,3 +65,13 @@ boolean strtoint(const char *s, int *hasil) {
 }
 
 /* referensi: https://www.geeksforgeeks.org/c/c-atoi-function/*/
+
+boolean isstrblank(const char *str) {
+    while (*str != '\0') {
+        if (*str != ' ' && *str != '\t') {
+            return false;
+        }
+        str++;
+    }
+    return true;
+}

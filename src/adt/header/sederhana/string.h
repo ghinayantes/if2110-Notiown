@@ -40,4 +40,13 @@ boolean isstrempty(const char *str);
         Jika tidak, mengembalikan false dan *hasil tidak berubah. */
 boolean strtoint(const char *str, int *hasil);
 
+/* Mengecek apakah str kosong atau hanya berisi karakter blank */
+/* Karakter blank: spasi (' ') dan tab ('\t'). Newline tidak dihitung,
+   buang '\n' sisa fgets di lapisan input sebelum memanggil fungsi ini */
+/* Prekondisi: str tidak NULL, berakhir dengan '\0' */
+/* Mengembalikan true jika str "" atau semua karakternya blank.
+   Berbeda dengan isstrempty: isstrempty("   ") false, isstrblank("   ") true.
+   String kosong "" true untuk keduanya */
+boolean isstrblank(const char *str);
+
 #endif
