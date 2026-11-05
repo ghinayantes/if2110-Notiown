@@ -135,6 +135,20 @@ void test_strtoint(void) {
     cek_tolak("\"99999999999\"", "99999999999");
 }
 
+void test_isstrblank(void) {
+    printf("== isstrblank ==\n");
+    cek("kosong -> true", isstrblank(""));
+    cek("satu spasi -> true", isstrblank(" "));
+    cek("hanya spasi -> true", isstrblank("   "));
+    cek("hanya tab -> true", isstrblank("\t"));
+    cek("campuran spasi dan tab -> true", isstrblank(" \t "));
+    cek("ada huruf -> false", !isstrblank("a"));
+    cek("huruf diapit spasi -> false", !isstrblank(" a "));
+    cek("tab lalu huruf -> false", !isstrblank("\ta"));
+    cek("newline bukan blank -> false", !isstrblank("\n"));
+    cek("beda dengan isstrempty: \"   \"", isstrblank("   ") && !isstrempty("   "));
+}
+
 void test_strlength(void) {
     char buf[2 * MAX_LEN + 11];
 
@@ -162,6 +176,7 @@ int main(void) {
     test_strlength();
     test_strcopy();
     test_strtoint();
+    test_isstrblank();
 
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
