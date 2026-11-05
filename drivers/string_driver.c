@@ -135,10 +135,31 @@ void test_strtoint(void) {
     cek_tolak("\"99999999999\"", "99999999999");
 }
 
+void test_strlength(void) {
+    char buf[2 * MAX_LEN + 11];
+
+    printf("== strlength ==\n");
+    cek("kosong -> 0", strlength("") == 0);
+    cek("satu karakter -> 1", strlength("a") == 1);
+    cek("halo -> 4", strlength("halo") == 4);
+    cek("spasi dihitung", strlength("a b") == 3);
+    cek("hanya spasi", strlength("   ") == 3);
+    cek("berhenti di '\\0' pertama", strlength("ab\0cd") == 2);
+    cek("karakter > 127 dihitung", strlength("\xE9\xE9") == 2);
+
+    isi(buf, MAX_LEN, 'a');
+    cek("panjang MAX_LEN", strlength(buf) == MAX_LEN);
+    isi(buf, MAX_LEN + 1, 'a');
+    cek("panjang MAX_LEN+1", strlength(buf) == MAX_LEN + 1);
+    isi(buf, 2 * MAX_LEN + 10, 'a');
+    cek("sangat panjang", strlength(buf) == 2 * MAX_LEN + 10);
+}
+
 int main(void) {
     test_strcomp();
     test_strequal();
     test_isstrempty();
+    test_strlength();
     test_strcopy();
     test_strtoint();
 
