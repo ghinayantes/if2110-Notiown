@@ -21,7 +21,8 @@ typedef struct {
 /* Graph kosong memiliki first == NULL; rangkaian vertex/edge berakhir pada NULL.
    Vertex menyimpan ID halaman positif dan unik, diurutkan menurut angka ID.
    Graph memiliki node; jangan membuat dua pemilik dengan menyalinnya.
-   Edge menyimpan ID target link berarah. */
+   Edge menyimpan ID target yang terdaftar, unik per source, dan terurut.
+   Self-link dilarang; cycle diperbolehkan. */
 
 /* Membentuk graph kosong.
    I.S. graph tidak NULL; *graph belum diinisialisasi atau sudah kosong.
@@ -42,6 +43,30 @@ GraphVertex *findVertex(Graph graph, int pageId);
    F.S. ID positif, belum terdaftar, dan alokasi berhasil: hasil true, vertex ditambahkan.
         Jika gagal, hasil false dan graph tidak berubah. P0 ditolak. */
 boolean addVertex(Graph *graph, int pageId);
+
+/* I.S. graph sudah diinisialisasi dan valid.
+   Mengembalikan true jika edge sourceId -> targetId ada, false jika tidak ada.
+   Graph tidak berubah; arah sebaliknya tidak otomatis dianggap ada. */
+boolean hasEdge(Graph graph, int sourceId, int targetId);
+
+/* Menambahkan edge sesuai urutan angka ID target.
+   I.S. graph tidak NULL; *graph sudah diinisialisasi dan valid.
+   F.S. Kedua vertex tersedia, berbeda, edge belum ada, dan alokasi berhasil:
+        edge ditambahkan dan hasil true. Jika gagal, hasil false; graph tetap. */
+boolean addEdge(Graph *graph, int sourceId, int targetId);
+
+/* Menghapus satu edge tanpa menghapus vertex.
+   I.S. graph tidak NULL; *graph sudah diinisialisasi dan valid.
+   F.S. Jika edge tersedia, node edge dibebaskan dan hasil true.
+        Jika tidak tersedia, hasil false dan graph tidak berubah. */
+boolean deleteEdge(Graph *graph, int sourceId, int targetId);
+
+/* Menghapus vertex beserta seluruh incoming/outgoing edge.
+   I.S. graph tidak NULL; *graph valid; seluruh node dimiliki graph dan dialokasikan dinamis.
+   F.S. Jika vertex tersedia, node terkait dibebaskan dan hasil true.
+        Jika tidak tersedia, hasil false; graph tetap. Edge lain tidak berubah.
+        Referensi ke node yang dihapus tidak berlaku lagi. */
+boolean deleteVertex(Graph *graph, int pageId);
 
 /* Membebaskan seluruh vertex dan edge.
    I.S. graph tidak NULL; *graph valid; seluruh node dialokasikan dinamis
