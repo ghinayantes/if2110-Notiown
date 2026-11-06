@@ -11,7 +11,7 @@ typedef enum {
 
 /* blockId, pageId, dan type tidak berubah sejak Block dibuat.
    checked: false = TODO, true = DONE, selalu false untuk BLOCK_TEXT */
-typedef struct {
+typedef struct Block {
     ID blockId;
     ID pageId;
     BlockType type;
