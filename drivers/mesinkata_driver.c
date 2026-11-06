@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mesinkata.h"
+#include "adt/header/mesin/mesinkata.h"
 
 int main(void) {
     printf("Masukkan kata-kata (akhiri dengan ;): ");
