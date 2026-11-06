@@ -11,10 +11,10 @@ boolean createPage(ID pageId, ID parentId, const char *title, Page *hasil) {
     if (!isTitleValid(title)) {
         return false;
     }
-    if (pageId.prefix != 'P' || isP0(pageId)) {
+    if (pageId.prefix != 'P' || pageId.angka < 1) {
         return false;
     }
-    if (parentId.prefix != 'P') {
+    if (parentId.prefix != 'P' || parentId.angka < 0) {
         return false;
     }
     if (strcopy(temp.title, title) == NULL) {
@@ -34,7 +34,7 @@ boolean setPageTitle(Page *p, const char *title) {
 }
 
 boolean setPageParent(Page *p, ID parentBaru) {
-    if (parentBaru.prefix != 'P') {
+    if (parentBaru.prefix != 'P' || parentBaru.angka < 0) {
         return false;
     }
     if (isEqualID(parentBaru, p->pageId)) {

@@ -17,7 +17,8 @@ boolean isTitleValid(const char *title);
 
 /* Prekondisi: title dan hasil tidak NULL, title berakhir dengan '\0' */
 /* Mengembalikan true dan mengisi *hasil jika: judul valid,
-   pageId berprefix 'P' dan bukan P0, parentId berprefix 'P'.
+   pageId berprefix 'P' dan angkanya >= 1 (bukan P0),
+   parentId berprefix 'P' dan angkanya >= 0 (P0 boleh).
    Mengembalikan false jika tidak, *hasil tidak diubah */
 boolean createPage(ID pageId, ID parentId, const char *title, Page *hasil);
 
@@ -27,8 +28,8 @@ boolean createPage(ID pageId, ID parentId, const char *title, Page *hasil);
 boolean setPageTitle(Page *p, const char *title);
 
 /* Prekondisi: p tidak NULL */
-/* Mengembalikan true dan mengganti parent jika parentBaru berprefix 'P'
-   dan tidak sama dengan pageId milik p.
+/* Mengembalikan true dan mengganti parent jika parentBaru berprefix 'P',
+   angkanya >= 0, dan tidak sama dengan pageId milik p.
    Mengembalikan false jika tidak, parent lama tidak berubah.
    Cek parent ada dan cek siklus bukan tugas ADT ini */
 boolean setPageParent(Page *p, ID parentBaru);

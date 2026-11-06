@@ -25,8 +25,8 @@ typedef struct {
 boolean isBlockTextValid(const char *text);
 
 /* Prekondisi: text dan hasil tidak NULL, text berakhir dengan '\0' */
-/* Mengembalikan true dan mengisi *hasil jika: blockId berprefix 'B',
-   pageId berprefix 'P' dan bukan P0, type adalah BLOCK_TEXT atau BLOCK_CHECK,
+/* Mengembalikan true dan mengisi *hasil jika: blockId berprefix 'B' dan angka >= 1,
+   pageId berprefix 'P' dan angka >= 1, type adalah BLOCK_TEXT atau BLOCK_CHECK,
    dan text valid (isBlockTextValid). Field checked selalu diisi false.
    Mengembalikan false jika salah satu syarat tidak terpenuhi,
    *hasil tidak diubah */

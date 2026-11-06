@@ -8,10 +8,10 @@ boolean isBlockTextValid(const char *text) {
 
 boolean createBlock(ID blockId, ID pageId, BlockType type, const char *text, Block *hasil) {
     Block temp;
-    if (blockId.prefix != 'B') {
+    if (blockId.prefix != 'B' || blockId.angka < 1) {
         return false;
     }
-    if (pageId.prefix != 'P' || isP0(pageId)) {
+    if (pageId.prefix != 'P' || pageId.angka < 1) {
         return false;
     }
     if (type != BLOCK_TEXT && type != BLOCK_CHECK) {
