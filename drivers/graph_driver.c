@@ -21,9 +21,9 @@ static void testCreateGraph(void) {
 
     printf("== createGraph ==\n");
     createGraph(&graph);
-    cek("first menjadi NULL", graph.first == NULL);
+    cek("first menjadi NULL", firstVertex(graph) == NULL);
     createGraph(&graph);
-    cek("inisialisasi ulang graph kosong", graph.first == NULL);
+    cek("inisialisasi ulang graph kosong", firstVertex(graph) == NULL);
 }
 
 /* Mengecek graph kosong dan graph dengan satu vertex tanpa edge. */
@@ -35,11 +35,11 @@ static void testIsGraphEmpty(void) {
     printf("== isGraphEmpty ==\n");
     createGraph(&kosong);
     cek("tanpa vertex -> true", isGraphEmpty(kosong));
-    cek("pemeriksaan tidak mengubah graph kosong", kosong.first == NULL);
+    cek("pemeriksaan tidak mengubah graph kosong", firstVertex(kosong) == NULL);
     cek("satu vertex tanpa edge -> false", !isGraphEmpty(berisi));
     cek("pemeriksaan tidak mengubah vertex",
-        berisi.first == &vertex && vertex.pageId == 1
-        && vertex.edges == NULL && vertex.next == NULL);
+        firstVertex(berisi) == &vertex && vertexId(&vertex) == 1
+        && firstEdge(&vertex) == NULL && nextVertex(&vertex) == NULL);
 }
 
 /* Mengecek pencarian pada rangkaian vertex lokal khusus pengujian. */
@@ -61,20 +61,49 @@ static void testFindVertex(void) {
     cek("P0 menghasilkan NULL", findVertex(graph, 0) == NULL);
     cek("ID negatif menghasilkan NULL", findVertex(graph, -1) == NULL);
     cek("pencarian tidak mengubah graph",
-        graph.first == &awal && awal.next == &tengah
-        && tengah.next == &akhir && akhir.next == NULL);
+        firstVertex(graph) == &awal && nextVertex(&awal) == &tengah
+        && nextVertex(&tengah) == &akhir && nextVertex(&akhir) == NULL);
+}
+
+/* Mengecek keenam selector, akhir penelusuran, dan input pointer NULL. */
+static void testSelectors(void) {
+    Graph kosong;
+    GraphEdge edgeAkhir = {10, NULL};
+    GraphEdge edgeAwal = {2, &edgeAkhir};
+    GraphVertex akhir = {10, NULL, NULL};
+    GraphVertex tengah = {2, NULL, &akhir};
+    GraphVertex awal = {1, &edgeAwal, &tengah};
+    Graph graph = {&awal};
+
+    printf("== selector ==\n");
+    createGraph(&kosong);
+    cek("firstVertex graph kosong -> NULL", firstVertex(kosong) == NULL);
+    cek("firstVertex menunjuk vertex pertama", firstVertex(graph) == &awal);
+    cek("nextVertex menunjuk vertex berikutnya", nextVertex(&awal) == &tengah);
+    cek("nextVertex terakhir -> NULL", nextVertex(&akhir) == NULL);
+    cek("vertexId membaca ID halaman", vertexId(&awal) == 1
+        && vertexId(&tengah) == 2 && vertexId(&akhir) == 10);
+    cek("firstEdge menunjuk outgoing edge pertama", firstEdge(&awal) == &edgeAwal);
+    cek("firstEdge tanpa outgoing edge -> NULL", firstEdge(&akhir) == NULL);
+    cek("nextEdge menunjuk edge berikutnya", nextEdge(&edgeAwal) == &edgeAkhir);
+    cek("nextEdge terakhir -> NULL", nextEdge(&edgeAkhir) == NULL);
+    cek("edgeTargetId membaca ID target", edgeTargetId(&edgeAwal) == 2
+        && edgeTargetId(&edgeAkhir) == 10);
+    cek("nextVertex NULL -> NULL", nextVertex(NULL) == NULL);
+    cek("firstEdge NULL -> NULL", firstEdge(NULL) == NULL);
+    cek("nextEdge NULL -> NULL", nextEdge(NULL) == NULL);
 }
 
 /* Mengecek urutan ID dan memastikan vertex baru belum memiliki edge. */
 static boolean vertexSesuai(Graph graph, int harap[], int n) {
-    const GraphVertex *vertex = graph.first;
+    const GraphVertex *vertex = firstVertex(graph);
     int i;
 
     for (i = 0; i < n; i++) {
-        if (vertex == NULL || vertex->pageId != harap[i] || vertex->edges != NULL) {
+        if (vertex == NULL || vertexId(vertex) != harap[i] || firstEdge(vertex) != NULL) {
             return false;
         }
-        vertex = vertex->next;
+        vertex = nextVertex(vertex);
     }
     return vertex == NULL;
 }
@@ -99,7 +128,7 @@ static void testAddVertex(void) {
 /* Mengecek ID invalid dan duplikat ditolak tanpa mengubah graph. */
 static void testAddVertexTolak(void) {
     Graph graph;
-    GraphVertex *first;
+    const GraphVertex *first;
     int harap[] = {1, 2, 10};
 
     printf("== addVertex: masukan tidak valid ==\n");
@@ -109,13 +138,13 @@ static void testAddVertexTolak(void) {
     cek("graph tetap kosong", isGraphEmpty(graph));
     cek("siapkan tiga vertex", addVertex(&graph, 1) && addVertex(&graph, 2)
         && addVertex(&graph, 10));
-    first = graph.first;
+    first = firstVertex(graph);
     cek("duplikat vertex awal ditolak", !addVertex(&graph, 1));
     cek("duplikat vertex tengah ditolak", !addVertex(&graph, 2));
     cek("duplikat vertex akhir ditolak", !addVertex(&graph, 10));
     cek("P0 pada graph berisi ditolak", !addVertex(&graph, 0));
     cek("graph tidak berubah setelah penolakan",
-        graph.first == first && vertexSesuai(graph, harap, 3));
+        firstVertex(graph) == first && vertexSesuai(graph, harap, 3));
     clearGraph(&graph);
 }
 
@@ -130,11 +159,11 @@ static void testClearGraph(void) {
     cek("clear graph kosong berulang aman", isGraphEmpty(graph));
     cek("tambah satu vertex", addVertex(&graph, 1));
     clearGraph(&graph);
-    cek("clear satu vertex menghasilkan graph kosong", graph.first == NULL);
+    cek("clear satu vertex menghasilkan graph kosong", firstVertex(graph) == NULL);
     cek("graph dapat dipakai kembali", addVertex(&graph, 2));
     cek("tambah vertex lain", addVertex(&graph, 10));
     clearGraph(&graph);
-    cek("clear seluruh vertex", graph.first == NULL && isGraphEmpty(graph));
+    cek("clear seluruh vertex", firstVertex(graph) == NULL && isGraphEmpty(graph));
     clearGraph(&graph);
     cek("clear ulang setelah pembersihan aman", isGraphEmpty(graph));
 }
@@ -148,29 +177,29 @@ static boolean linksSesuai(Graph graph, int sourceId, int harap[], int n) {
     if (source == NULL) {
         return false;
     }
-    edge = source->edges;
+    edge = firstEdge(source);
     for (i = 0; i < n; i++) {
-        if (edge == NULL || edge->targetId != harap[i]) {
+        if (edge == NULL || edgeTargetId(edge) != harap[i]) {
             return false;
         }
-        edge = edge->next;
+        edge = nextEdge(edge);
     }
     return edge == NULL;
 }
 
 /* Mengecek BACKLINKS dengan menelusuri vertex terurut dan hasEdge. */
 static boolean backlinksSesuai(Graph graph, int targetId, int harap[], int n) {
-    const GraphVertex *vertex = graph.first;
+    const GraphVertex *vertex = firstVertex(graph);
     int i = 0;
 
     while (vertex != NULL) {
-        if (hasEdge(graph, vertex->pageId, targetId)) {
-            if (i >= n || vertex->pageId != harap[i]) {
+        if (hasEdge(graph, vertexId(vertex), targetId)) {
+            if (i >= n || vertexId(vertex) != harap[i]) {
                 return false;
             }
             i++;
         }
-        vertex = vertex->next;
+        vertex = nextVertex(vertex);
     }
     return i == n;
 }
@@ -227,7 +256,7 @@ static void testAddEdge(void) {
 /* Mengecek edge invalid dan duplikat ditolak tanpa mengubah graph. */
 static void testAddEdgeTolak(void) {
     Graph graph;
-    GraphVertex *first;
+    const GraphVertex *first;
     int harap[] = {2};
 
     printf("== addEdge: masukan tidak valid ==\n");
@@ -236,7 +265,7 @@ static void testAddEdgeTolak(void) {
     cek("siapkan tiga vertex", addVertex(&graph, 1) && addVertex(&graph, 2)
         && addVertex(&graph, 10));
     cek("siapkan edge P1 -> P2", addEdge(&graph, 1, 2));
-    first = graph.first;
+    first = firstVertex(graph);
     cek("self-link ditolak", !addEdge(&graph, 1, 1));
     cek("edge duplikat ditolak", !addEdge(&graph, 1, 2));
     cek("source tidak tersedia ditolak", !addEdge(&graph, 99, 2));
@@ -245,7 +274,7 @@ static void testAddEdgeTolak(void) {
     cek("P0 sebagai target ditolak", !addEdge(&graph, 1, 0));
     cek("source negatif ditolak", !addEdge(&graph, -1, 2));
     cek("target negatif ditolak", !addEdge(&graph, 1, -1));
-    cek("graph tetap setelah penolakan", graph.first == first
+    cek("graph tetap setelah penolakan", firstVertex(graph) == first
         && linksSesuai(graph, 1, harap, 1) && linksSesuai(graph, 2, NULL, 0)
         && linksSesuai(graph, 10, NULL, 0));
     clearGraph(&graph);
@@ -338,7 +367,7 @@ static void testDeleteVertex(void) {
 /* Mengecek ID vertex invalid ditolak tanpa mengubah vertex atau edge. */
 static void testDeleteVertexTolak(void) {
     Graph graph;
-    GraphVertex *first;
+    const GraphVertex *first;
     int harap[] = {2};
     int sumber[] = {1};
 
@@ -347,11 +376,11 @@ static void testDeleteVertexTolak(void) {
     cek("hapus vertex pada graph kosong ditolak", !deleteVertex(&graph, 1));
     cek("siapkan dua vertex dan satu edge", addVertex(&graph, 1)
         && addVertex(&graph, 2) && addEdge(&graph, 1, 2));
-    first = graph.first;
+    first = firstVertex(graph);
     cek("P0 ditolak", !deleteVertex(&graph, 0));
     cek("ID negatif ditolak", !deleteVertex(&graph, -1));
     cek("ID tidak tersedia ditolak", !deleteVertex(&graph, 99));
-    cek("vertex dan edge tetap utuh", graph.first == first
+    cek("vertex dan edge tetap utuh", firstVertex(graph) == first
         && findVertex(graph, 2) != NULL && linksSesuai(graph, 1, harap, 1)
         && backlinksSesuai(graph, 2, sumber, 1));
     clearGraph(&graph);
@@ -368,7 +397,7 @@ static void testClearGraphDenganEdge(void) {
     cek("siapkan cycle dan beberapa outgoing edge", addEdge(&graph, 1, 2)
         && addEdge(&graph, 2, 10) && addEdge(&graph, 10, 1) && addEdge(&graph, 1, 10));
     clearGraph(&graph);
-    cek("seluruh vertex dan edge dibersihkan", graph.first == NULL);
+    cek("seluruh vertex dan edge dibersihkan", firstVertex(graph) == NULL);
     clearGraph(&graph);
     cek("clear berulang tetap aman", isGraphEmpty(graph));
     cek("graph dapat dipakai kembali", addVertex(&graph, 1) && addVertex(&graph, 2));
@@ -382,6 +411,7 @@ static void testClearGraphDenganEdge(void) {
 int main(void) {
     testCreateGraph();
     testIsGraphEmpty();
+    testSelectors();
     testFindVertex();
     testAddVertex();
     testAddVertexTolak();

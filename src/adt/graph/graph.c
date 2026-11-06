@@ -11,6 +11,30 @@ boolean isGraphEmpty(Graph graph) {
     return graph.first == NULL;
 }
 
+const GraphVertex *firstVertex(Graph graph) {
+    return graph.first;
+}
+
+const GraphVertex *nextVertex(const GraphVertex *vertex) {
+    return vertex == NULL ? NULL : vertex->next;
+}
+
+int vertexId(const GraphVertex *vertex) {
+    return vertex->pageId;
+}
+
+const GraphEdge *firstEdge(const GraphVertex *vertex) {
+    return vertex == NULL ? NULL : vertex->edges;
+}
+
+const GraphEdge *nextEdge(const GraphEdge *edge) {
+    return edge == NULL ? NULL : edge->next;
+}
+
+int edgeTargetId(const GraphEdge *edge) {
+    return edge->targetId;
+}
+
 GraphVertex *findVertex(Graph graph, int pageId) {
     GraphVertex *vertex = graph.first;
 
@@ -129,7 +153,6 @@ boolean deleteVertex(Graph *graph, int pageId) {
     vertex = *link;
     *link = vertex->next;
 
-    /* Bersihkan incoming edge dari vertex yang masih tersisa. */
     current = graph->first;
     while (current != NULL) {
         edgeLink = &current->edges;
@@ -144,7 +167,6 @@ boolean deleteVertex(Graph *graph, int pageId) {
         current = current->next;
     }
 
-    /* Bersihkan outgoing edge milik vertex yang dihapus. */
     while (vertex->edges != NULL) {
         edge = vertex->edges;
         vertex->edges = edge->next;

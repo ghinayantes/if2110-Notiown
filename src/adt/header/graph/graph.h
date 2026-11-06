@@ -33,6 +33,32 @@ void createGraph(Graph *graph);
    Mengembalikan true jika tidak ada vertex, false jika ada. Graph tidak berubah. */
 boolean isGraphEmpty(Graph graph);
 
+/* Selector hanya membaca; referensi berlaku selama node belum dibebaskan. */
+
+/* I.S. graph sudah diinisialisasi dan valid.
+   Mengembalikan vertex pertama, atau NULL jika graph kosong. */
+const GraphVertex *firstVertex(Graph graph);
+
+/* I.S. vertex NULL atau menunjuk vertex valid.
+   Mengembalikan vertex berikutnya, atau NULL jika tidak ada. */
+const GraphVertex *nextVertex(const GraphVertex *vertex);
+
+/* I.S. vertex tidak NULL dan menunjuk vertex valid.
+   Mengembalikan ID halaman milik vertex. */
+int vertexId(const GraphVertex *vertex);
+
+/* I.S. vertex NULL atau menunjuk vertex valid.
+   Mengembalikan outgoing edge pertama, atau NULL jika tidak ada. */
+const GraphEdge *firstEdge(const GraphVertex *vertex);
+
+/* I.S. edge NULL atau menunjuk edge valid.
+   Mengembalikan edge berikutnya, atau NULL jika tidak ada. */
+const GraphEdge *nextEdge(const GraphEdge *edge);
+
+/* I.S. edge tidak NULL dan menunjuk edge valid.
+   Mengembalikan ID target edge. */
+int edgeTargetId(const GraphEdge *edge);
+
 /* I.S. graph sudah diinisialisasi dan valid.
    Mengembalikan referensi vertex dengan pageId tersebut, atau NULL jika tidak ada.
    Graph tidak berubah; referensi hanya berlaku selama vertex belum dibebaskan. */
