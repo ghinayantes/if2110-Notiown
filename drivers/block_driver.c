@@ -90,11 +90,14 @@ void test_konstruktor(void) {
     cek_buat_valid("CHECK berhasil", b1, p1, BLOCK_CHECK, "Beli kopi");
 
     cek_buat_tolak("tolak type di luar enum", b1, p1, (BlockType)99, "Teks");
+    cek_buat_tolak("tolak blockId B0", createID('B', 0), p1, BLOCK_TEXT, "Teks");
+    cek_buat_tolak("tolak blockId B-1", createID('B', -1), p1, BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak blockId prefix P", createID('P', 1), p1, BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak blockId prefix T", createID('T', 1), p1, BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak pageId prefix B", b1, createID('B', 1), BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak pageId prefix T", b1, createID('T', 1), BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak pageId P0", b1, createID('P', 0), BLOCK_TEXT, "Teks");
+    cek_buat_tolak("tolak pageId P-1", b1, createID('P', -1), BLOCK_TEXT, "Teks");
     cek_buat_tolak("tolak teks kosong", b1, p1, BLOCK_TEXT, "");
     cek_buat_tolak("tolak teks spasi saja", b1, p1, BLOCK_CHECK, "   ");
     cek_buat_tolak("tolak teks berisi newline", b1, p1, BLOCK_TEXT, "a\nb");

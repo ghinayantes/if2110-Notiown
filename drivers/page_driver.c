@@ -72,8 +72,10 @@ void test_buat(void) {
     isi(buf, MAX_LEN + 1, 'a');
     cek_buat_tolak("tolak judul 257 karakter", createID('P', 1), createID('P', 0), buf);
     cek_buat_tolak("tolak pageId P0", createID('P', 0), createID('P', 0), "Judul");
+    cek_buat_tolak("tolak pageId P-1", createID('P', -1), createID('P', 0), "Judul");
     cek_buat_tolak("tolak pageId B1", createID('B', 1), createID('P', 0), "Judul");
     cek_buat_tolak("tolak parent T1", createID('P', 1), createID('T', 1), "Judul");
+    cek_buat_tolak("tolak parent P-1", createID('P', 1), createID('P', -1), "Judul");
 
     cek_buat_valid("terima judul dengan koma dan tanda petik",
                    createID('P', 2), createID('P', 1), "Catatan, \"Portal Timur\"");
@@ -126,6 +128,9 @@ void test_ganti_parent(void) {
 
     cek("ganti parent B1 ditolak", !setPageParent(&p, createID('B', 1)));
     cek("parent lama tetap setelah B1 ditolak", isEqualID(getParentId(&p), createID('P', 0)));
+
+    cek("ganti parent P-1 ditolak", !setPageParent(&p, createID('P', -1)));
+    cek("parent lama tetap setelah P-1 ditolak", isEqualID(getParentId(&p), createID('P', 0)));
 
     cek("ganti parent P5 diterima", setPageParent(&p, createID('P', 5)));
     cek("parent berubah jadi P5", isEqualID(getParentId(&p), createID('P', 5)));
