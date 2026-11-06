@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mesinkata.h"
+#include "adt/header/mesin/mesinkata.h"
 
 int main(int argc, char **argv) {
     FILE *file;
