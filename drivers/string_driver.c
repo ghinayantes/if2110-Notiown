@@ -114,6 +114,38 @@ void test_strcopy(void) {
     cek("sangat panjang: dest tidak berubah", utuh(dest, MAX_LEN, 'x'));
 }
 
+void test_tolowerchar(void) {
+    printf("== tolowerchar ==\n");
+    cek("'A' -> 'a'", tolowerchar('A') == 'a');
+    cek("'Z' -> 'z'", tolowerchar('Z') == 'z');
+    cek("'a' tidak berubah", tolowerchar('a') == 'a');
+    cek("'0' tidak berubah", tolowerchar('0') == '0');
+    cek("'_' tidak berubah", tolowerchar('_') == '_');
+    cek("' ' tidak berubah", tolowerchar(' ') == ' ');
+    cek("'@' (sebelum 'A') tidak berubah", tolowerchar('@') == '@');
+    cek("'[' (setelah 'Z') tidak berubah", tolowerchar('[') == '[');
+    cek("'\\xE9' tidak berubah", tolowerchar('\xE9') == '\xE9');
+}
+
+void test_strcompcase(void) {
+    printf("== strcompcase ==\n");
+    cek("\"Portal\" dan \"portal\" -> 0", strcompcase("Portal", "portal") == 0);
+    cek("\"ABC\" dan \"abc\" -> 0", strcompcase("ABC", "abc") == 0);
+    cek("\"apel\" < \"Bola\" (strcomp biasa terbalik)", strcompcase("apel", "Bola") < 0);
+    cek("\"Jurnal Anomali\" < \"Portal Kampus\"",
+        strcompcase("Jurnal Anomali", "Portal Kampus") < 0);
+    cek("\"Portal Kampus\" < \"Rencana Mebel\"",
+        strcompcase("Portal Kampus", "Rencana Mebel") < 0);
+    cek("\"a\" < \"AB\" (lebih pendek duluan)", strcompcase("a", "AB") < 0);
+    cek("\"\" < \"a\"", strcompcase("", "a") < 0);
+    cek("\"_x\" < \"Ax\" ('_'=95 < 'a'=97, kunci arah pengecilan)", strcompcase("_x", "Ax") < 0);
+    cek("\"Ax\" > \"_x\" (dibalik)", strcompcase("Ax", "_x") > 0);
+    cek("\"[x\" < \"Ax\" ('['=91 < 'a'=97)", strcompcase("[x", "Ax") < 0);
+    cek("\"`x\" < \"Ax\" ('`'=96 < 'a'=97)", strcompcase("`x", "Ax") < 0);
+    cek("\"\" dan \"\" -> 0", strcompcase("", "") == 0);
+    cek("argumen dibalik: \"b\" dan \"A\" positif", strcompcase("b", "A") > 0);
+}
+
 void test_strtoint(void) {
     printf("== strtoint ==\n");
     cek_valid("\"0\"", "0", 0);
@@ -133,6 +165,29 @@ void test_strtoint(void) {
     cek_tolak("\"2147483648\" (MAX_INT + 1)", "2147483648");
     cek_tolak("\"2147483650\"", "2147483650");
     cek_tolak("\"99999999999\"", "99999999999");
+}
+
+void test_strcontainscase(void) {
+    printf("== strcontainscase ==\n");
+    cek("\"Portal Kampus\" berisi \"PORTAL\"", strcontainscase("Portal Kampus", "PORTAL"));
+    cek("\"Portal Kampus\" berisi \"kampus\"", strcontainscase("Portal Kampus", "kampus"));
+    cek("\"Portal Kampus\" berisi \"tal ka\" (tengah, ada spasi)",
+        strcontainscase("Portal Kampus", "tal ka"));
+    cek("\"Portal Kampus\" berisi \"Portal Kampus\" (seluruhnya)",
+        strcontainscase("Portal Kampus", "Portal Kampus"));
+
+    cek("\"Portal Kampus\" tidak berisi \"Mebel\"", !strcontainscase("Portal Kampus", "Mebel"));
+    cek("\"Portal Kampus\" tidak berisi \"Portal Kampus!\" (needle lebih panjang)",
+        !strcontainscase("Portal Kampus", "Portal Kampus!"));
+
+    cek("\"aaab\" berisi \"aab\" (pencocokan ulang)", strcontainscase("aaab", "aab"));
+    cek("\"ababc\" berisi \"abc\" (pencocokan ulang)", strcontainscase("ababc", "abc"));
+
+    cek("\"abc\" berisi \"\"", strcontainscase("abc", ""));
+    cek("\"\" berisi \"\"", strcontainscase("", ""));
+    cek("\"\" tidak berisi \"a\"", !strcontainscase("", "a"));
+
+    cek("\"halo dunia\" berisi \"NIA\" (di akhir)", strcontainscase("halo dunia", "NIA"));
 }
 
 void test_isstrblank(void) {
@@ -188,6 +243,9 @@ int main(void) {
     test_strlength();
     test_strcopy();
     test_strtoint();
+    test_tolowerchar();
+    test_strcompcase();
+    test_strcontainscase();
     test_isstrblank();
     test_strhasnewline();
 
