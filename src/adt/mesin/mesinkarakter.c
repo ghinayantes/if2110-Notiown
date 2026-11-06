@@ -1,4 +1,4 @@
-#include "mesinkarakter.h"
+#include "adt/header/mesin/mesinkarakter.h"
 
 int currentChar = EOF;
 boolean EOP = true;
