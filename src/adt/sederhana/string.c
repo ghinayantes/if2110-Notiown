@@ -18,6 +18,21 @@ char *strcopy(char *dest, const char *src) {
 }
 /* referensi: https://stackoverflow.com/questions/14476627/strcpy-implementation-in-c */
 
+char tolowerchar(char c) {
+    if (c >= 'A' && c <= 'Z') {
+        return (char)(c + ('a' - 'A'));
+    }
+    return c;
+}
+
+int strcompcase(const char *str1, const char *str2) {
+    while (*str1 != '\0' && tolowerchar(*str1) == tolowerchar(*str2)) {
+        str1++;
+        str2++;
+    }
+    return (unsigned char)tolowerchar(*str1) - (unsigned char)tolowerchar(*str2);
+}
+
 int strcomp(const char *str1, const char *str2) {
     while (*str1 != '\0' && *str1 == *str2) {
         str1++;
@@ -63,8 +78,25 @@ boolean strtoint(const char *s, int *hasil) {
     *hasil = nilai;
     return true;
 }
-
 /* referensi: https://www.geeksforgeeks.org/c/c-atoi-function/*/
+
+boolean strcontainscase(const char *haystack, const char *needle) {
+    int i, j;
+    if (*needle == '\0') {
+        return true;
+    }
+    for (i = 0; haystack[i] != '\0'; i++) {
+        j = 0;
+        while (needle[j] != '\0'
+               && tolowerchar(haystack[i + j]) == tolowerchar(needle[j])) {
+            j++;
+        }
+        if (needle[j] == '\0') {
+            return true;
+        }
+    }
+    return false;
+}
 
 boolean isstrblank(const char *str) {
     while (*str != '\0') {

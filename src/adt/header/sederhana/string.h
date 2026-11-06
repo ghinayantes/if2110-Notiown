@@ -15,6 +15,19 @@
         Jika panjang str2 > MAX_LEN, mengembalikan NULL dan str1 tidak berubah. */
 char *strcopy(char *str1, const char *str2);
 
+/* Mengubah satu karakter ke huruf kecil */
+/* Mengembalikan 'a'..'z' untuk 'A'..'Z'. Karakter lain dikembalikan apa adanya
+   (angka, tanda baca, spasi, dan karakter non-ASCII) */
+char tolowerchar(char c);
+
+/* Prekondisi: str1 dan str2 tidak NULL, keduanya berakhir dengan '\0' */
+/* Membandingkan dua string secara leksikografis tanpa membedakan huruf
+   besar/kecil, dengan aturan yang sama seperti strcomp (karakter dibandingkan
+   sebagai unsigned char, string yang lebih pendek duluan jika awalannya sama).
+   Mengembalikan negatif jika str1 < str2, 0 jika sama, positif jika str1 > str2.
+   Hasil 0 tidak berarti string identik: "Portal" dan "portal" menghasilkan 0 */
+int strcompcase(const char *str1, const char *str2);
+
 /* I.S. str1 dan str2 tidak NULL dan diakhiri '\0'.
    Mengembalikan < 0 jika str1 < str2, 0 jika sama, > 0 jika str1 > str2
    (perbandingan leksikografis, karakter dianggap unsigned char). */
@@ -39,6 +52,13 @@ boolean isstrempty(const char *str);
         *hasil berisi nilainya dan mengembalikan true.
         Jika tidak, mengembalikan false dan *hasil tidak berubah. */
 boolean strtoint(const char *str, int *hasil);
+
+/* Prekondisi: haystack dan needle tidak NULL, keduanya berakhir dengan '\0' */
+/* Mengembalikan true jika needle muncul di posisi mana pun dalam haystack
+   (awal, tengah, atau akhir), tanpa membedakan huruf besar/kecil.
+   Jika needle kosong, mengembalikan true (seperti strstr).
+   Validasi kata kunci kosong adalah tugas lapisan input, bukan fungsi ini */
+boolean strcontainscase(const char *haystack, const char *needle);
 
 /* Mengecek apakah str kosong atau hanya berisi karakter blank */
 /* Karakter blank: spasi (' ') dan tab ('\t'). Newline tidak dihitung,
