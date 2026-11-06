@@ -149,6 +149,18 @@ void test_isstrblank(void) {
     cek("beda dengan isstrempty: \"   \"", isstrblank("   ") && !isstrempty("   "));
 }
 
+void test_strhasnewline(void) {
+    printf("== strhasnewline ==\n");
+    cek("kosong -> false", !strhasnewline(""));
+    cek("tanpa newline -> false", !strhasnewline("halo dunia"));
+    cek("newline saja -> true", strhasnewline("\n"));
+    cek("newline di akhir (sisa fgets) -> true", strhasnewline("halo\n"));
+    cek("newline di tengah -> true", strhasnewline("a\nb"));
+    cek("newline di awal -> true", strhasnewline("\nabc"));
+    cek("tab bukan newline -> false", !strhasnewline("\t"));
+    cek("carriage return bukan newline -> false", !strhasnewline("\r"));
+}
+
 void test_strlength(void) {
     char buf[2 * MAX_LEN + 11];
 
@@ -177,6 +189,7 @@ int main(void) {
     test_strcopy();
     test_strtoint();
     test_isstrblank();
+    test_strhasnewline();
 
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
