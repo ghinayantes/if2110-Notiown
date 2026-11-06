@@ -1,6 +1,6 @@
 #include "adt/header/tree/tree.h"
 #include <stdio.h>
-#include <string.h>
+#include "adt/header/sederhana/string.h"
 
 struct Page {
     const char *title;
