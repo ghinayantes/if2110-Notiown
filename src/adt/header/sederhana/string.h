@@ -49,4 +49,9 @@ boolean strtoint(const char *str, int *hasil);
    String kosong "" true untuk keduanya */
 boolean isstrblank(const char *str);
 
+/* Prekondisi: str tidak NULL, berakhir dengan '\0' */
+/* Mengembalikan true jika str berisi minimal satu '\n'.
+   Hanya '\n' yang dihitung, '\r' dan karakter lain tidak */
+boolean strhasnewline(const char *str);
+
 #endif

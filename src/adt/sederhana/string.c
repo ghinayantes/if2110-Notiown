@@ -75,3 +75,13 @@ boolean isstrblank(const char *str) {
     }
     return true;
 }
+
+boolean strhasnewline(const char *str) {
+    while (*str != '\0') {
+        if (*str == '\n') {
+            return true;
+        }
+        str++;
+    }
+    return false;
+}
