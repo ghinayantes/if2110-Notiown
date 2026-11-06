@@ -12,7 +12,7 @@ typedef struct {
 
 /* Prekondisi: title tidak NULL, berakhir dengan '\0' */
 /* Mengembalikan true jika title tidak kosong, bukan hanya karakter blank,
-   dan panjangnya <= MAX_LEN */
+   panjangnya <= MAX_LEN, dan tidak berisi '\n' */
 boolean isTitleValid(const char *title);
 
 /* Prekondisi: title dan hasil tidak NULL, title berakhir dengan '\0' */

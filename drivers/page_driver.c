@@ -25,14 +25,14 @@ void isi(char *s, int n, char c) {
 
 /* Page berisi nilai penanda, untuk mengecek tidak ada yang berubah saat gagal */
 void isiSentinel(Page *p) {
-    p->pageId = createID('Z', -1);
-    p->parentId = createID('Z', -1);
+    p->pageId = createID('P', 999);
+    p->parentId = createID('P', 998);
     strcopy(p->title, "sentinel");
 }
 
 int sentinelUtuh(const Page *p) {
-    return isEqualID(p->pageId, createID('Z', -1))
-        && isEqualID(p->parentId, createID('Z', -1))
+    return isEqualID(p->pageId, createID('P', 999))
+        && isEqualID(p->parentId, createID('P', 998))
         && strequal(p->title, "sentinel");
 }
 
@@ -66,6 +66,9 @@ void test_buat(void) {
     cek_buat_tolak("tolak judul kosong", createID('P', 1), createID('P', 0), "");
     cek_buat_tolak("tolak judul spasi saja", createID('P', 1), createID('P', 0), "   ");
     cek_buat_tolak("tolak judul tab saja", createID('P', 1), createID('P', 0), "\t");
+    cek_buat_tolak("tolak judul berisi newline", createID('P', 1), createID('P', 0), "baris1\nbaris2");
+    cek_buat_tolak("tolak judul newline di akhir", createID('P', 1), createID('P', 0), "Judul\n");
+    cek_buat_tolak("tolak judul newline saja", createID('P', 1), createID('P', 0), "\n");
     isi(buf, MAX_LEN + 1, 'a');
     cek_buat_tolak("tolak judul 257 karakter", createID('P', 1), createID('P', 0), buf);
     cek_buat_tolak("tolak pageId P0", createID('P', 0), createID('P', 0), "Judul");
@@ -85,6 +88,13 @@ void test_buat(void) {
         && !isEqualID(getPageId(&a), getPageId(&b)));
 }
 
+void test_judul_valid(void) {
+    printf("== Page: isTitleValid ==\n");
+    cek("judul normal lolos", isTitleValid("Jurnal Anomali"));
+    cek("judul berisi newline ditolak", !isTitleValid("a\nb"));
+    cek("judul blank ditolak", !isTitleValid("  \t "));
+}
+
 void test_ganti_judul(void) {
     char buf[MAX_LEN + 2];
     Page p;
@@ -99,6 +109,8 @@ void test_ganti_judul(void) {
     cek("ganti judul spasi saja ditolak", !setPageTitle(&p, "   "));
     isi(buf, MAX_LEN + 1, 'a');
     cek("ganti judul 257 karakter ditolak", !setPageTitle(&p, buf));
+    cek("ganti judul berisi newline ditolak", !setPageTitle(&p, "a\nb"));
+    cek("ganti judul newline di akhir ditolak", !setPageTitle(&p, "Judul\n"));
     cek("judul lama tetap setelah gagal", strequal(getPageTitle(&p), "Judul Baru"));
 }
 
@@ -124,6 +136,7 @@ void test_ganti_parent(void) {
 
 int main(void) {
     test_buat();
+    test_judul_valid();
     test_ganti_judul();
     test_ganti_parent();
 

@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 boolean isTitleValid(const char *title) {
-    return !isstrblank(title) && strlength(title) <= MAX_LEN;
+    return !isstrblank(title) && strlength(title) <= MAX_LEN && !strhasnewline(title);
 }
 
 boolean createPage(ID pageId, ID parentId, const char *title, Page *hasil) {
