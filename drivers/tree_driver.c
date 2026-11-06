@@ -94,7 +94,7 @@ static boolean siapkanSample(Tree *tree) {
 static void testCreateTree(void) {
     Tree tree;
 
-    printf("[createTree]\n");
+    printf("==createTree==\n");
     cek("alokasi root berhasil", createTree(&tree));
     cek("root adalah P0", tree.root != NULL && tree.root->pageId == 0);
     cek("root tanpa parent, anak, sibling, page",
@@ -107,7 +107,7 @@ static void testCreateTree(void) {
 static void testFindNode(void) {
     Tree tree;
 
-    printf("[findNode]\n");
+    printf("==findNode==\n");
     cek("siapkan sample", siapkanSample(&tree));
     cek("cari P0 menghasilkan root", findNode(tree, 0) == tree.root);
     cek("cari P1", findNode(tree, 1) != NULL && findNode(tree, 1)->page == &anomali);
@@ -125,13 +125,18 @@ static void testAddNode(void) {
     int urutRoot[] = {1, 2, 5, 10};
     int urutLima[] = {7};
 
-    printf("[addNode]\n");
+    printf("==addNode==\n");
     createTree(&tree);
     cek("tambah P5 di bawah P0", addNode(&tree, 0, 5, NULL));
     cek("tambah P10 di akhir", addNode(&tree, 0, 10, NULL));
     cek("tambah P1 di awal", addNode(&tree, 0, 1, NULL));
     cek("tambah P2 di tengah", addNode(&tree, 0, 2, NULL));
     cek("anak P0 terurut P1, P2, P5, P10", anakSesuai(tree, 0, urutRoot, 4));
+    cek("tambah P7 di bawah P5", addNode(&tree, 5, 7, NULL));
+    cek("anak P5 = P7", anakSesuai(tree, 5, urutLima, 1));
+    cek("node baru adalah leaf", findNode(tree, 7)->firstChild == NULL);
+    findNode(tree, 7)->page = &portal;
+    cek("page NULL dapat diisi kemudian", findNode(tree, 7)->page == &portal);
 
     printf("[addNode]: masukan tidak valid\n");
     cek("P0 ditolak", !addNode(&tree, 0, 0, NULL));
@@ -146,7 +151,7 @@ static void testAddNode(void) {
 static void testIsInSubtree(void) {
     Tree tree;
 
-    printf("[isInSubtree]\n");
+    printf("==isInSubtree==\n");
     siapkanSample(&tree);
     cek("P3 di subtree P1", isInSubtree(tree, 1, 3));
     cek("P1 di subtree dirinya", isInSubtree(tree, 1, 1));
@@ -163,7 +168,7 @@ static void testMoveNode(void) {
     int anakRoot[] = {1, 2};
     int anakSatuSetelah[] = {2};
 
-    printf("[moveNode]\n");
+    printf("==moveNode==\n");
     siapkanSample(&tree);
     cek("pindah P3 ke P2 (KASUS 1)", moveNode(&tree, 3, 2));
     cek("P3 kini anak P2", anakSesuai(tree, 2, anakDua, 1) && findNode(tree, 3)->parent == findNode(tree, 2));
@@ -202,7 +207,7 @@ static void testDeleteNode(void) {
     Tree tree;
     int anakRoot[] = {2};
 
-    printf("[deleteNode]\n");
+    printf("==deleteNode==\n");
     siapkanSample(&tree);
     cek("P0 tidak dapat dihapus", !deleteNode(&tree, 0));
     cek("ID tidak ada ditolak", !deleteNode(&tree, 99));
@@ -211,7 +216,7 @@ static void testDeleteNode(void) {
     cek("P0 hanya punya P2", anakSesuai(tree, 0, anakRoot, 1));
     cek("jumlah halaman 1", subtreeSize(tree, 0) == 1);
     cek("hapus ulang P1 ditolak", !deleteNode(&tree, 1));
-    cek("hapus daun P2", deleteNode(&tree, 2) && isTreeEmpty(tree));
+    cek("hapus leaf P2", deleteNode(&tree, 2) && isTreeEmpty(tree));
     cek("ID terhapus boleh ditambah lagi", addNode(&tree, 0, 1, NULL));
     clearTree(&tree);
 }
@@ -219,7 +224,7 @@ static void testDeleteNode(void) {
 static void testStatistik(void) {
     Tree tree;
 
-    printf("[subtreeSize / subtreeDepth / nodeLevel]\n");
+    printf("==subtreeSize / subtreeDepth / nodeLevel==\n");
     siapkanSample(&tree);
     cek("size P0 = 3 (P0 tidak dihitung)", subtreeSize(tree, 0) == 3);
     cek("size P1 = 2", subtreeSize(tree, 1) == 2);
@@ -239,7 +244,7 @@ static void testTreePath(void) {
     int path[8] = {-7, -7, -7, -7, -7, -7, -7, -7};
     int kecil[2] = {-7, -7};
 
-    printf("[treePath]\n");
+    printf("==treePath==\n");
     siapkanSample(&tree);
     cek("path P3 panjang 3", treePath(tree, 3, path, 8) == 3);
     cek("path P3 = P0 / P1 / P3", path[0] == 0 && path[1] == 1 && path[2] == 3 && path[3] == -7);
@@ -265,7 +270,7 @@ static void testPreorder(void) {
         "    [P3] Portal Kampus\n"
         "  [P2] Rencana Mebel\n";
 
-    printf("[preorderTree]\n");
+    printf("==preorderTree==\n");
     siapkanSample(&tree);
     k.n = 0;
     cek("telusuri dari P0", preorderTree(tree, 0, catat, &k));
@@ -289,7 +294,7 @@ static void testClearTree(void) {
     int i;
     boolean ok = true;
 
-    printf("[clearTree]\n");
+    printf("==clearTree==\n");
     createTree(&tree);
     clearTree(&tree);
     cek("clear tree hanya root", tree.root == NULL);
