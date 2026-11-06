@@ -5,9 +5,23 @@
 #include "boolean.h"
 
 #define MARK ';'
+#define MAX_CSV_FIELD 4096
 
 extern int currentChar;
 extern boolean EOP;
+
+typedef struct {
+    char contents[MAX_CSV_FIELD];
+    int length;
+} CSVField;
+
+typedef enum {
+    CSV_COMMA,
+    CSV_EOL,
+    CSV_EOF,
+    CSV_INVALID,
+    CSV_OVERFLOW
+} CSVStatus;
 
 /* Memulai pembacaan dari stdin.
    I.S. Mesin dalam keadaan sembarang.
@@ -27,5 +41,13 @@ void STARTFILE(FILE *file);
         Di stdin, MARK/EOF mengakhiri pembacaan;
         di file, hanya EOF mengakhiri pembacaan. */
 void ADV(void);
+
+/* Membaca satu field CSV dari sumber file aktif.
+   I.S. STARTFILE telah dipanggil.
+   F.S. field berisi teks hasil pembacaan.
+        Status menunjukkan akhir field atau kesalahan.
+        Jika berhasil, posisi pembacaan berpindah
+        ke awal field atau record berikutnya. */
+CSVStatus READCSVFIELD(CSVField *field);
 
 #endif
