@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "mesinkarakter.h"
+#include "adt/header/mesin/mesinkarakter.h"
 
 int main(void) {
     printf("Masukkan karakter (akhiri dengan ;): ");
