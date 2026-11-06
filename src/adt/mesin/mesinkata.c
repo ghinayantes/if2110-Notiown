@@ -1,4 +1,4 @@
-#include "mesinkata.h"
+#include "adt/header/mesin/mesinkata.h"
 
 Kata currentKata = {{0}, 0};
 boolean EndWord = true;
