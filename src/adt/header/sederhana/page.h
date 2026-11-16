@@ -4,7 +4,7 @@
 #include "adt/header/sederhana/id.h"
 #include "adt/header/sederhana/string.h"
 
-typedef struct {
+typedef struct Page {
     ID pageId;
     ID parentId;
     char title[MAX_LEN + 1];
