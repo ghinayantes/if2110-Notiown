@@ -32,4 +32,47 @@ boolean readConfigPath(char *path);
    Mengembalikan true jika berhasil, false jika gagal. */
 boolean loadWorkspaceCounter(const char *path, Workspace *workspace);
 
+/* Membaca pages.csv dan membangun Tree halaman.
+   I.S. workspace telah diinisialisasi dan belum memiliki halaman.
+        Counter telah dimuat dari workspace.csv.
+   F.S. Jika berhasil, semua halaman masuk ke Workspace
+        beserta relasi parent-child-nya.
+        Jika gagal, hasil false dan Workspace mungkin
+        berisi sebagian halaman; pemanggil wajib membuang
+        Workspace sementara tersebut. */
+boolean loadWorkspacePages(const char *path, Workspace *workspace);
+
+/* Membaca blocks.csv ke Workspace.
+   I.S. Workspace sudah memiliki seluruh Page.
+   F.S. Jika berhasil, seluruh Block tersimpan sesuai
+        halaman dan posisi masing-masing. */
+boolean loadWorkspaceBlocks(const char *path, Workspace *workspace);
+
+/* Membaca tags.csv ke Workspace.
+   I.S. Workspace sudah diinisialisasi.
+   F.S. Jika berhasil, seluruh Tag terdaftar. */
+boolean loadWorkspaceTags(const char *path, Workspace *workspace);
+
+/* Membaca links.csv ke Graph Workspace.
+   I.S. Seluruh Page sudah dimuat.
+   F.S. Jika berhasil, seluruh link terdaftar. */
+boolean loadWorkspaceLinks(const char *path, Workspace *workspace);
+
+/* Membaca page_tags.csv ke Multilist Workspace.
+   I.S. Seluruh Page dan Tag sudah dimuat.
+   F.S. Jika berhasil, seluruh relasi terdaftar. */
+boolean loadWorkspacePageTags(const char *path, Workspace *workspace);
+
+/* Memuat seluruh konfigurasi jurnal dari folder.
+   I.S. workspace sudah berhasil diinisialisasi.
+        path merupakan path folder konfigurasi.
+   F.S. Jika berhasil, seluruh data lama diganti
+        dengan data dari enam file CSV.
+        Jika gagal, Workspace lama tidak berubah.
+   Mengembalikan true jika berhasil, false jika gagal. */
+boolean loadWorkspaceFromFolder(
+    const char *path,
+    Workspace *workspace
+);
+
 #endif
