@@ -75,4 +75,12 @@ boolean loadWorkspaceFromFolder(
     Workspace *workspace
 );
 
+/* Menjalankan proses inisialisasi NangorNotes.
+   I.S. workspace sudah berhasil diinisialisasi.
+   F.S. Jika konfigurasi berhasil dimuat, Workspace
+        berisi data jurnal dan fungsi mengembalikan true.
+        Jika input berakhir sebelum berhasil, fungsi
+        mengembalikan false dan Workspace lama tetap utuh. */
+boolean initializeNotes(Workspace *workspace);
+
 #endif

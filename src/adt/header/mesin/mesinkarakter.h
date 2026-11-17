@@ -13,6 +13,7 @@ extern boolean EOP;
 typedef struct {
     char contents[MAX_CSV_FIELD];
     int length;
+    boolean quoted;
 } CSVField;
 
 typedef enum {

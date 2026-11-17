@@ -253,7 +253,7 @@ boolean loadWorkspacePages(const char *path, Workspace *workspace) {
         }
 
         status = READCSVFIELD(&titleField);
-        if (status != CSV_EOL && status != CSV_EOF) {
+        if ((status != CSV_EOL && status != CSV_EOF) || !titleField.quoted) {
             valid = false;
             break;
         }
@@ -392,6 +392,10 @@ static boolean processTag(CSVField fields[], void *context) {
     ID tagId;
     Tag tag;
 
+    if (!fields[1].quoted) {
+        return false;
+    }
+
     if (!parseID(fields[0].contents, &tagId) ||
         !isIDBelowCounter(&workspace->counter, tagId) ||
         !createTag(tagId, fields[1].contents, &tag)) {
@@ -496,6 +500,10 @@ static boolean processBlock(CSVField fields[], void *context) {
     Block block;
     int position, checked;
 
+    if (!fields[4].quoted) {
+        return false;
+    }
+    
     if (!parseID(fields[0].contents, &blockId) ||
         !parseID(fields[1].contents, &pageId) ||
         !strtoint(fields[2].contents, &position) ||
@@ -643,4 +651,69 @@ boolean loadWorkspaceFromFolder(
     workspaceDestroy(&old);
 
     return true;
+}
+
+boolean initializeNotes(Workspace *workspace) {
+    char path[MAX_CONFIG_PATH];
+    BlockEntry *block;
+    TagEntry *tag;
+    int pageCount, blockCount, tagCount;
+
+    if (workspace == NULL) {
+        return false;
+    }
+
+    puts("Selamat datang di NangorNotes!");
+
+    while (true) {
+        printf("Masukkan folder konfigurasi:\n>>> ");
+        fflush(stdout);
+
+        if (!readConfigPath(path)) {
+            if (feof(stdin)) {
+                puts("\nInput berakhir.");
+                return false;
+            }
+
+            puts("Input path tidak valid.");
+            continue;
+        }
+
+        if (!isFolderFound(path)) {
+            puts("Pemuatan gagal: folder tidak ditemukan.");
+            continue;
+        }
+
+        if (!isConfigComplete(path)) {
+            puts("Pemuatan gagal: file konfigurasi tidak lengkap.");
+            continue;
+        }
+
+        if (!loadWorkspaceFromFolder(path, workspace)) {
+            puts("Pemuatan gagal: data konfigurasi tidak valid.");
+            continue;
+        }
+
+        pageCount = subtreeSize(workspace->pages, 0);
+        blockCount = 0;
+        tagCount = 0;
+
+        for (block = workspace->blockStorage;
+             block != NULL;
+             block = block->next) {
+            blockCount++;
+        }
+
+        for (tag = workspace->tagStorage;
+             tag != NULL;
+             tag = tag->next) {
+            tagCount++;
+        }
+
+        puts("Konfigurasi berhasil dimuat.");
+        printf("Jurnal berisi %d halaman, %d blok, dan %d tag.\n",
+               pageCount, blockCount, tagCount);
+
+        return true;
+    }
 }
