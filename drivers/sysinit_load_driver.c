@@ -47,7 +47,7 @@ int main(void) {
     }
 
     success = loadWorkspaceFromFolder(
-        "sample-data/tidak-ada", &w
+    "/tmp/nangornotes-rollback-test", &w
     );
 
     printf("Test 2 (rollback): %s\n",

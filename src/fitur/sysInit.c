@@ -88,9 +88,17 @@ boolean readConfigPath(char *path) {
 
     path[length] = '\0';
 
-    if (currentChar != MARK || length == 0 || overflow) {
+    if (currentChar != MARK) {
         return false;
     }
+    if (!FINISHLINE()) {
+        return false;
+    }
+
+    if (length == 0 || overflow) {
+        return false;
+    }
+
 
     return true;
 }
@@ -503,7 +511,7 @@ static boolean processBlock(CSVField fields[], void *context) {
     if (!fields[4].quoted) {
         return false;
     }
-    
+
     if (!parseID(fields[0].contents, &blockId) ||
         !parseID(fields[1].contents, &pageId) ||
         !strtoint(fields[2].contents, &position) ||

@@ -51,4 +51,12 @@ void ADV(void);
         ke awal field atau record berikutnya. */
 CSVStatus READCSVFIELD(CSVField *field);
 
+/* Menghabiskan sisa baris setelah MARK pada input terminal.
+   I.S. START telah dipanggil dan currentChar == MARK.
+   F.S. Seluruh karakter sampai newline atau EOF dikonsumsi.
+        Mengembalikan true jika tidak ada karakter tambahan
+        selain '\r' sebelum akhir baris.
+        Mengembalikan false jika ditemukan karakter tambahan. */
+boolean FINISHLINE(void);
+
 #endif
