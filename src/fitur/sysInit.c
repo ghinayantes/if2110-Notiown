@@ -398,19 +398,17 @@ static boolean readCSVRecords(
 static boolean processTag(CSVField fields[], void *context) {
     Workspace *workspace = (Workspace *)context;
     ID tagId;
-    Tag tag;
 
     if (!fields[1].quoted) {
         return false;
     }
 
     if (!parseID(fields[0].contents, &tagId) ||
-        !isIDBelowCounter(&workspace->counter, tagId) ||
-        !createTag(tagId, fields[1].contents, &tag)) {
+        !isIDBelowCounter(&workspace->counter, tagId)) {
         return false;
     }
 
-    return workspaceAddTag(workspace, tag);
+    return restoreTag(&workspace->tags, tagId, fields[1].contents) == TAG_OK;
 }
 
 boolean loadWorkspaceTags(const char *path, Workspace *workspace) {
@@ -462,8 +460,8 @@ static boolean processPageTag(CSVField fields[], void *context) {
         return false;
     }
 
-    return addRelation(&workspace->pageTags,
-                       pageId, tagId);
+    return attachTag(&workspace->tags, &workspace->pages,
+                     pageId, tagId) == TAG_OK;
 }
 
 boolean loadWorkspacePageTags(
@@ -664,8 +662,7 @@ boolean loadWorkspaceFromFolder(
 boolean initializeNotes(Workspace *workspace) {
     char path[MAX_CONFIG_PATH];
     BlockEntry *block;
-    TagEntry *tag;
-    int pageCount, blockCount, tagCount;
+    int pageCount, blockCount;
 
     if (workspace == NULL) {
         return false;
@@ -704,7 +701,6 @@ boolean initializeNotes(Workspace *workspace) {
 
         pageCount = subtreeSize(workspace->pages, 0);
         blockCount = 0;
-        tagCount = 0;
 
         for (block = workspace->blockStorage;
              block != NULL;
@@ -712,15 +708,9 @@ boolean initializeNotes(Workspace *workspace) {
             blockCount++;
         }
 
-        for (tag = workspace->tagStorage;
-             tag != NULL;
-             tag = tag->next) {
-            tagCount++;
-        }
-
         puts("Konfigurasi berhasil dimuat.");
         printf("Jurnal berisi %d halaman, %d blok, dan %d tag.\n",
-               pageCount, blockCount, tagCount);
+               pageCount, blockCount, tagCount(&workspace->tags));
 
         return true;
     }
