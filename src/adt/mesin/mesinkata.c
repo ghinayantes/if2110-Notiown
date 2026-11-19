@@ -98,10 +98,12 @@ CSVStatus READCSVFIELD(CSVField *field) {
 
     field->length = 0;
     field->contents[0] = '\0';
+    field->quoted = false;
 
     if (EOP) return CSV_EOF;
 
     quoted = (currentChar == '"');
+    field->quoted = quoted;
 
     if (quoted) {
         ADV();

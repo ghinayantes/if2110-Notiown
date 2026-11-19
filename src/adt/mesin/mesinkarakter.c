@@ -30,3 +30,23 @@ void ADV(void) {
     currentChar = fgetc(activeSource);
     updateEOP();
 }
+
+boolean FINISHLINE(void) {
+    int c;
+    boolean valid = true;
+
+    if (currentChar != MARK) {
+        return false;
+    }
+
+    c = getchar();
+
+    while (c != '\n' && c != EOF) {
+        if (c != '\r') {
+            valid = false;
+        }
+        c = getchar();
+    }
+
+    return valid;
+}
