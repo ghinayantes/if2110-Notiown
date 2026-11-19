@@ -1,0 +1,5 @@
+-Isrc
+-Isrc/adt
+-Isrc/fitur
+-Isrc/io
+-std=c11
