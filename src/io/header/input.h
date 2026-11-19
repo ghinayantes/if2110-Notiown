@@ -23,6 +23,8 @@ InputStatus readWord(char *buf);
    Mengembalikan true hanya jika hasilnya INPUT_OK */
 boolean promptWord(const char *prompt, char *buf);
 
+boolean promptText(const char *prompt, char *buf);
+
 /* Mencetak pertanyaan, lalu membaca jawaban Y atau N (huruf besar/kecil).
    Mengembalikan true untuk Y dan false untuk N; untuk jawaban
    lain mencetak pesan kesalahan lalu mengembalikan false */

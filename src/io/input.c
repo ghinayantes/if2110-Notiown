@@ -20,6 +20,22 @@ boolean promptWord(const char *prompt, char *buf) {
     return readWord(buf) == INPUT_OK;
 }
 
+boolean promptText(const char *prompt, char *buf) {
+    int len = 0;
+    boolean overflow = false;
+    printf("%s\n>>> ", prompt);
+    START();
+    IgnoreBlanks();
+    while (!EOP) {
+        if (len < MAX_LEN) buf[len++] = (char)currentChar;
+        else if (currentChar != ' ' && currentChar != '\t') overflow = true;
+        ADV();
+    }
+    while (len > 0 && (buf[len - 1] == ' ' || buf[len - 1] == '\t')) len--;
+    buf[len] = '\0';
+    return len > 0 && !overflow;
+}
+
 boolean promptConfirm(const char *question) {
     char answer[MAX_LEN + 1];
     if (promptWord(question, answer)) {
