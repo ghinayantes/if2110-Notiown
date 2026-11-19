@@ -5,8 +5,8 @@
 #include "adt/header/sederhana/string.h"
 #include "io/header/input.h"
 
-/* Handler mengembalikan true jika data jurnal berubah */
-typedef boolean (*CommandHandler)(Jurnal *j);
+/* Handler mengembalikan true jika data workspace berubah */
+typedef boolean (*CommandHandler)(Workspace *workspace);
 
 typedef struct {
     const char *name;
@@ -14,15 +14,15 @@ typedef struct {
     CommandHandler handler;
 } CommandEntry;
 
-static boolean runHelp(Jurnal *j) {
-    (void)j;
+static boolean runHelp(Workspace *workspace) {
+    (void)workspace;
     commandHelp();
     return false;
 }
 
-/* NEW mengganti jurnal dengan yang kosong, jadi dirty diatur oleh resetJurnal */
-static boolean runNew(Jurnal *j) {
-    commandNew(j);
+/* NEW mengganti workspace dengan yang kosong, jadi dirty diatur oleh workspaceInit */
+static boolean runNew(Workspace *workspace) {
+    commandNew(workspace);
     return false;
 }
 
@@ -43,12 +43,13 @@ void commandHelp(void) {
     }
 }
 
-boolean commandNew(Jurnal *j) {
+boolean commandNew(Workspace *workspace) {
     if (!promptConfirm("Kosongkan jurnal saat ini? (Y/N)")) {
         printf("Pembuatan jurnal baru dibatalkan.\n");
         return false;
     }
-    if (!resetJurnal(j)) {
+    workspaceDestroy(workspace);
+    if (!workspaceInit(workspace)) {
         printf("Jurnal baru gagal dibuat: memori tidak cukup.\n");
         return false;
     }
@@ -56,22 +57,22 @@ boolean commandNew(Jurnal *j) {
     return true;
 }
 
-boolean commandQuit(const Jurnal *j) {
-    if (j->dirty && !promptConfirm("Ada perubahan yang belum disimpan. Tetap keluar? (Y/N)")) {
+boolean commandQuit(const Workspace *workspace) {
+    if (workspace->dirty && !promptConfirm("Ada perubahan yang belum disimpan. Tetap keluar? (Y/N)")) {
         printf("Kembali ke NangorNotes.\n");
         return false;
     }
     return true;
 }
 
-CommandResult runCommand(Jurnal *j, const char *name) {
+CommandResult runCommand(Workspace *workspace, const char *name) {
     int i;
     for (i = 0; i < COMMAND_COUNT; i++) {
         if (strcompcase(name, COMMANDS[i].name) == 0) {
             if (COMMANDS[i].handler == NULL) {
-                return commandQuit(j) ? CMD_QUIT : CMD_CONTINUE;
+                return commandQuit(workspace) ? CMD_QUIT : CMD_CONTINUE;
             }
-            if (COMMANDS[i].handler(j)) j->dirty = true;
+            if (COMMANDS[i].handler(workspace)) workspace->dirty = true;
             return CMD_CONTINUE;
         }
     }

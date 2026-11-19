@@ -2,7 +2,7 @@
 #define PERINTAH_H
 
 #include "boolean.h"
-#include "fitur/header/jurnal.h"
+#include "fitur/workspace.h"
 
 typedef enum {
     CMD_CONTINUE,
@@ -10,17 +10,17 @@ typedef enum {
 } CommandResult;
 
 /* Menjalankan perintah bernama name (tanpa membedakan huruf besar/kecil)
-   terhadap j. Perintah yang tidak dikenal dilaporkan tanpa mengubah data.
+   terhadap workspace. Perintah yang tidak dikenal dilaporkan tanpa mengubah data.
    Mengembalikan CMD_QUIT jika program harus berhenti */
-CommandResult runCommand(Jurnal *j, const char *name);
+CommandResult runCommand(Workspace *workspace, const char *name);
 
 /* HELP */
 void commandHelp(void);
 
-/* NEW. Mengembalikan true jika jurnal benar-benar dikosongkan */
-boolean commandNew(Jurnal *j);
+/* NEW. Mengembalikan true jika workspace benar-benar dikosongkan */
+boolean commandNew(Workspace *workspace);
 
 /* QUIT. Mengembalikan true jika pengguna jadi keluar */
-boolean commandQuit(const Jurnal *j);
+boolean commandQuit(const Workspace *workspace);
 
 #endif
