@@ -1,4 +1,4 @@
-#include "fitur/sysInit.h"
+#include "fitur/header/sysInit.h"
 #include "adt/header/mesin/mesinkarakter.h"
 #include "adt/header/sederhana/string.h"
 #include "adt/header/sederhana/id.h"

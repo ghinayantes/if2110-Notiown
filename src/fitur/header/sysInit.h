@@ -1,6 +1,6 @@
 #ifndef SYSINIT_H
 #define SYSINIT_H
-#include "fitur/workspace.h"
+#include "fitur/header/workspace.h"
 #include "boolean.h"
 
 #define MAX_CONFIG_PATH 512
