@@ -68,6 +68,9 @@ static const CommandEntry COMMANDS[] = {
     {"PAGETAGS", "melihat tag suatu halaman", runPageTags},
     {"TAGPAGES", "melihat halaman pemakai tag", runTagPages},
     {"HELP", "melihat daftar perintah", runHelp},
+    {"PAGEADD", "membuat halaman", commandPageAdd},
+    {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
+    {"PAGEVIEW", "melihat halaman", commandPageView},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };
