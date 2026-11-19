@@ -35,9 +35,11 @@ typedef struct PageBlocks {
     struct PageBlocks *next;
 } PageBlocks;
 
-/* Menyimpan seluruh data jurnal NangorNotes. */
+/* Menyimpan seluruh data jurnal NangorNotes.
+   dirty bernilai true jika ada perubahan sejak jurnal dibuat, dimuat, atau disimpan. */
 typedef struct {
     IDCounter counter;
+    boolean dirty;
 
     Tree pages;
     Graph links;
@@ -54,7 +56,7 @@ typedef struct {
 /* Menginisialisasi Workspace kosong.
    I.S. workspace tidak NULL dan belum diinisialisasi.
    F.S. Jika berhasil, seluruh ADT berada dalam kondisi awal,
-        root Tree adalah P0, dan counter bernilai 1.
+        root Tree adalah P0, counter bernilai 1, dan dirty false.
         Mengembalikan true jika berhasil, false jika gagal. */
 boolean workspaceInit(Workspace *workspace);
 

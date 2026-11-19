@@ -8,6 +8,7 @@ boolean workspaceInit(Workspace *workspace) {
     }
 
     resetCounter(&workspace->counter);
+    workspace->dirty = false;
     createGraph(&workspace->links);
     createMultilist(&workspace->pageTags);
 
@@ -65,6 +66,7 @@ void workspaceDestroy(Workspace *workspace) {
     }
 
     resetCounter(&workspace->counter);
+    workspace->dirty = false;
 }
 
 boolean workspaceAddPage(Workspace *workspace, Page page) {
