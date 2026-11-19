@@ -1,328 +1,140 @@
-#include "fitur/page_cmd.h"
+#include "fitur/header/page_cmd.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 
-#include "io/input.h"
-#include "adt/header/sederhana/block.h"
-#include "adt/header/sederhana/string.h"
+#include "io/header/input.h"
 
-#define ID_STR_LEN 16
-#define RAW_INPUT_LEN 32
-
-/* helper*/
-
-static void prompt(const char *text) {
-    printf("%s", text);
-    fflush(stdout);
-}
-
-boolean promptPageId(const char *text, const char *failPrefix,
-                            const char *what, ID *id) {
-    char raw[RAW_INPUT_LEN];
-    InputStatus status;
-
-    prompt(text);
-    status = readPageId(id, raw, RAW_INPUT_LEN);
-    switch (status) {
-    case INPUT_OK:
-        return true;
-    case INPUT_EMPTY:
-        printf("%s: ID %s tidak boleh kosong.\n", failPrefix, what);
-        break;
-    case INPUT_EXTRA:
-        printf("%s: masukkan tepat satu ID %s.\n", failPrefix, what);
-        break;
-    case INPUT_INVALID:
-        printf("%s: \"%s\" bukan ID halaman yang valid (contoh: P1).\n", failPrefix, raw);
-        break;
-    case INPUT_TOO_LONG:
-        printf("%s: ID %s tidak valid (contoh: P1).\n", failPrefix, what);
-        break;
-    case INPUT_EOF:
-        printf("\n");
-        break;
-    }
+static boolean promptPageId(const char *prompt, ID *id) {
+    char buf[MAX_LEN + 1];
+    if (promptWord(prompt, buf) && parseIDPrefix(buf, 'P', id)) return true;
+    puts("ID halaman tidak valid (contoh: P1).");
     return false;
 }
 
-boolean promptTitle(const char *text, const char *failPrefix, char *buf) {
-    InputStatus status;
-
-    prompt(text);
-    status = readText(buf, MAX_LEN);
-    switch (status) {
-    case INPUT_OK:
-        if (!isTitleValid(buf)) {
-            printf("%s: judul hanya boleh terdiri dari satu baris.\n", failPrefix);
-            return false;
-        }
-        return true;
-    case INPUT_EMPTY:
-        printf("%s: judul tidak boleh kosong.\n", failPrefix);
-        break;
-    case INPUT_TOO_LONG:
-        printf("%s: judul maksimal %d karakter.\n", failPrefix, MAX_LEN);
-        break;
-    case INPUT_EOF:
-        printf("\n");
-        break;
-    default:
-        printf("%s: judul tidak valid.\n", failPrefix);
-        break;
-    }
-    return false;
+static Page *findPage(Workspace *workspace, ID id) {
+    TreeNode *node = findNode(workspace->pages, id.angka);
+    return (node == NULL) ? NULL : (Page *)node->page;
 }
 
-void idStr(ID id, char *buf) {
-    if (!IDtoString(id, buf, ID_STR_LEN)) {
-        buf[0] = '\0';
-    }
-}
-
-/* PAGEADD */
-
-void cmdPageAdd(Journal *j) {
-    const char *fail = "Halaman tidak dapat dibuat";
+boolean commandPageAdd(Workspace *workspace) {
     char title[MAX_LEN + 1];
-    char buf[ID_STR_LEN];
-    ID parentId;
-    ID newId;
+    ID parentId, newId;
+    Page page;
 
-    if (!promptPageId("Masukkan ID parent: ", fail, "parent", &parentId)) {
-        return;
+    if (!promptPageId("Masukkan ID parent:", &parentId)) return false;
+    if (findNode(workspace->pages, parentId.angka) == NULL) {
+        printf("Halaman tidak dapat dibuat: parent P%d tidak ditemukan.\n", parentId.angka);
+        return false;
     }
-    if (!journalIsValidParent(j, parentId)) {
-        idStr(parentId, buf);
-        printf("%s: parent %s tidak ditemukan.\n", fail, buf);
-        return;
+    if (!promptText("Masukkan judul halaman:", title) || !isTitleValid(title)) {
+        printf("Halaman tidak dapat dibuat: judul kosong atau lebih dari %d karakter.\n", MAX_LEN);
+        return false;
     }
-    if (!promptTitle("Masukkan judul halaman: ", fail, title)) {
-        return;
+    if (!peekID(&workspace->counter, 'P', &newId) ||
+        !createPage(newId, parentId, title, &page) ||
+        !workspaceAddPage(workspace, page)) {
+        puts("Halaman tidak dapat dibuat.");
+        return false;
     }
-
-    switch (journalAddPage(j, parentId, title, &newId)) {
-    case JOURNAL_OK:
-        idStr(newId, buf);
-        printf("Halaman %s berhasil dibuat.\n", buf);
-        break;
-    case JOURNAL_PARENT_NOT_FOUND:
-        idStr(parentId, buf);
-        printf("%s: parent %s tidak ditemukan.\n", fail, buf);
-        break;
-    case JOURNAL_INVALID_TITLE:
-        printf("%s: judul tidak valid.\n", fail);
-        break;
-    case JOURNAL_ID_EXHAUSTED:
-    case JOURNAL_ID_TAKEN:
-        printf("%s: ID halaman baru tidak tersedia.\n", fail);
-        break;
-    case JOURNAL_NO_MEMORY:
-        printf("%s: memori tidak cukup.\n", fail);
-        break;
-    }
+    takeID(&workspace->counter, 'P', &newId);
+    printf("Halaman P%d berhasil dibuat.\n", newId.angka);
+    return true;
 }
 
-/*PAGETITLE */
-
-void cmdPageTitle(Journal *j) {
-    const char *fail = "Judul tidak dapat diubah";
+boolean commandPageTitle(Workspace *workspace) {
     char title[MAX_LEN + 1];
-    char buf[ID_STR_LEN];
-    ID pageId;
+    ID id;
     Page *page;
 
-    if (!promptPageId("Masukkan ID halaman: ", fail, "halaman", &pageId)) {
-        return;
+    if (!promptPageId("Masukkan ID halaman:", &id)) return false;
+    if (isP0(id)) {
+        puts("Judul tidak dapat diubah: P0 (Workspace) tidak dapat diubah.");
+        return false;
     }
-    if (isP0(pageId)) {
-        printf("%s: P0 (Workspace) tidak dapat diubah.\n", fail);
-        return;
-    }
-    page = journalFindPage(j, pageId);
+    page = findPage(workspace, id);
     if (page == NULL) {
-        idStr(pageId, buf);
-        printf("%s: halaman %s tidak ditemukan.\n", fail, buf);
-        return;
+        printf("Judul tidak dapat diubah: halaman P%d tidak ditemukan.\n", id.angka);
+        return false;
     }
-    if (!promptTitle("Masukkan judul baru: ", fail, title)) {
-        return;
+    if (!promptText("Masukkan judul baru:", title) || !setPageTitle(page, title)) {
+        printf("Judul tidak dapat diubah: judul kosong atau lebih dari %d karakter.\n", MAX_LEN);
+        return false;
     }
-
-    idStr(pageId, buf);
-    if (strequal(getPageTitle(page), title)) {
-        printf("Judul halaman %s sudah \"%s\"; tidak ada perubahan.\n", buf, title);
-        return;
-    }
-    if (!setPageTitle(page, title)) {
-        printf("%s: judul tidak valid.\n", fail);
-        return;
-    }
-    j->dirty = true;
-    printf("Judul halaman %s berhasil diubah.\n", buf);
+    printf("Judul halaman P%d berhasil diubah.\n", id.angka);
+    return true;
 }
 
-/* PAGEVIEW */
-
-static const char *titleOfNode(const TreeNode *node) {
-    return (node->page == NULL) ? "Workspace" : getPageTitle(node->page);
+static void printLocation(const TreeNode *node) {
+    if (node->parent != NULL) {
+        printLocation(node->parent);
+        printf(" / ");
+    }
+    printf("%s", (node->page == NULL) ? "Workspace" : getPageTitle((Page *)node->page));
 }
 
-void printLocation(const Journal *j, int pageNum) {
-    int capacity = nodeLevel(j->pages, pageNum) + 1;
-    int *path;
-    int length;
-    int i;
+static void printTags(Workspace *workspace, ID pageId) {
+    const MultilistPage *header = findPageHeader(&workspace->pageTags, pageId);
+    const MultilistRelation *rel = (header == NULL) ? NULL : getFirstRelationOfPage(header);
+    TagEntry *tag;
 
-    if (capacity < 1) {
-        printf("(tidak diketahui)");
-        return;
+    printf("Tag:");
+    if (rel == NULL) printf(" (kosong)");
+    for (; rel != NULL; rel = getNextRelationInPage(rel)) {
+        tag = workspace->tagStorage;
+        while (tag != NULL && !isEqualID(getTagId(&tag->data), getRelationTagId(rel))) tag = tag->next;
+        if (tag != NULL) printf(" %s", getTagName(&tag->data));
     }
-    path = malloc((size_t)capacity * sizeof *path);
-    if (path == NULL) {
-        printf("(tidak diketahui)");
-        return;
-    }
-    length = treePath(j->pages, pageNum, path, capacity);
-    for (i = 0; i < length; i++) {
-        if (i > 0) {
-            printf(" / ");
-        }
-        printf("%s", titleOfNode(findNode(j->pages, path[i])));
-    }
-    free(path);
+    printf("\n");
 }
 
-
-int compareTagView(const Journal *j, ID a, ID b) {
-    const char *nameA = journalTagName(j, a);
-    const char *nameB = journalTagName(j, b);
-    int cmp;
-
-    if (nameA != NULL && nameB != NULL) {
-        cmp = strcomp(nameA, nameB);
-        if (cmp != 0) {
-            return cmp;
-        }
-    }
-    return compareID(a, b);
-}
-
-
-void printTags(const Journal *j, ID pageId) {
-    const MultilistPage *header = findPageHeader(&j->pageTags, pageId);
-    const MultilistRelation *rel;
-    ID last = createID('T', 0);
-    ID best = createID('T', 0);
-    boolean hasLast = false;
-    boolean found;
-    boolean first = true;
-    const char *name;
-    char buf[ID_STR_LEN];
-
-    do {
-        found = false;
-        rel = (header == NULL) ? NULL : getFirstRelationOfPage(header);
-        while (rel != NULL) {
-            ID tagId = getRelationTagId(rel);
-            if ((!hasLast || compareTagView(j, tagId, last) > 0)
-                && (!found || compareTagView(j, tagId, best) < 0)) {
-                best = tagId;
-                found = true;
-            }
-            rel = getNextRelationInPage(rel);
-        }
-        if (found) {
-            name = journalTagName(j, best);
-            if (name == NULL) {
-                idStr(best, buf);
-                name = buf;
-            }
-            printf("%s%s", first ? "" : ", ", name);
-            first = false;
-            last = best;
-            hasLast = true;
-        }
-    } while (found);
-
-    if (first) {
-        printf("(kosong)");
-    }
-}
-
-void printBlocks(Page *page) {
-    const LinkedListNode *node = getPageBlocks(page)->first;
-    const Block *block;
-    char buf[ID_STR_LEN];
+static void printBlocks(Workspace *workspace, int pageId) {
+    PageBlocks *pageBlocks = workspace->pageBlocks;
+    LinkedListNode *node;
+    Block *block;
     int pos = 1;
 
-    if (node == NULL) {
-        printf("Blok: (kosong)\n");
-        return;
-    }
-    printf("Blok:\n");
-    while (node != NULL) {
+    while (pageBlocks != NULL && pageBlocks->pageId != pageId) pageBlocks = pageBlocks->next;
+    node = (pageBlocks == NULL) ? NULL : pageBlocks->blocks.first;
+    printf("Blok:%s\n", (node == NULL) ? " (kosong)" : "");
+    for (; node != NULL; node = node->next, pos++) {
         block = node->block;
-        idStr(getBlockId(block), buf);
         if (isCheckBlock(block)) {
-            printf("  %d. [%s] CHECK [%c] %s\n", pos, buf,
+            printf("%d. [B%d] CHECK [%c] %s\n", pos, getBlockId(block).angka,
                    isBlockChecked(block) ? 'x' : ' ', getBlockText(block));
         } else {
-            printf("  %d. [%s] TEXT %s\n", pos, buf, getBlockText(block));
+            printf("%d. [B%d] TEXT %s\n", pos, getBlockId(block).angka, getBlockText(block));
         }
-        node = node->next;
-        pos++;
     }
 }
 
-void printSubpages(const TreeNode *node) {
-    const TreeNode *child = node->firstChild;
-    char buf[ID_STR_LEN];
-
-    if (child == NULL) {
-        printf("Subhalaman: (kosong)\n");
-        return;
-    }
-    printf("Subhalaman:\n");
-    while (child != NULL) {
-        idStr(getPageId(child->page), buf);
-        printf("  [%s] %s\n", buf, getPageTitle(child->page));
-        child = child->nextSibling;
-    }
-}
-
-void cmdPageView(const Journal *j) {
-    char buf[ID_STR_LEN];
-    char parentBuf[ID_STR_LEN];
-    ID pageId;
-    TreeNode *node;
+boolean commandPageView(Workspace *workspace) {
+    ID id;
+    TreeNode *node, *child;
     Page *page;
 
-    if (!promptPageId("Masukkan ID halaman: ", "Halaman tidak dapat ditampilkan",
-                      "halaman", &pageId)) {
-        return;
+    if (!promptPageId("Masukkan ID halaman:", &id)) return false;
+    if (isP0(id)) {
+        puts("P0 adalah Workspace, bukan halaman. Gunakan TREE untuk melihat seluruh jurnal.");
+        return false;
     }
-    if (isP0(pageId)) {
-        printf(" Gunakan tree dengan P0 untuk melihat seluruh jurnal\n");
-        return;
+    node = findNode(workspace->pages, id.angka);
+    if (node == NULL) {
+        printf("Halaman P%d tidak ditemukan.\n", id.angka);
+        return false;
     }
-    node = findNode(j->pages, pageId.angka);
-    if (node == NULL || node->page == NULL) {
-        idStr(pageId, buf);
-        printf("Halaman tidak dapat ditampilkan: halaman %s tidak ditemukan.\n", buf);
-        return;
-    }
-    page = node->page;
+    page = (Page *)node->page;
 
-    idStr(getPageId(page), buf);
-    idStr(getParentId(page), parentBuf);
-    printf("[%s] %s\n", buf, getPageTitle(page));
-    printf("Parent: %s\n", parentBuf);
+    printf("[P%d] %s\n", id.angka, getPageTitle(page));
+    printf("Parent: P%d\n", getParentId(page).angka);
     printf("Lokasi: ");
-    printLocation(j, pageId.angka);
-    printf("\nTag: ");
-    printTags(j, pageId);
+    printLocation(node);
     printf("\n");
-    printBlocks(page);
-    printSubpages(node);
+    printTags(workspace, id);
+    printBlocks(workspace, id.angka);
+    printf("Subhalaman:%s\n", (node->firstChild == NULL) ? " (kosong)" : "");
+    for (child = node->firstChild; child != NULL; child = child->nextSibling) {
+        page = (Page *)child->page;
+        printf("[P%d] %s\n", getPageId(page).angka, getPageTitle(page));
+    }
+    return false;
 }

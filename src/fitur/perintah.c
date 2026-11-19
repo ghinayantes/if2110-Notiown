@@ -4,6 +4,7 @@
 
 #include "adt/header/sederhana/string.h"
 #include "io/header/input.h"
+#include "fitur/header/page_cmd.h"
 
 /* Handler mengembalikan true jika data workspace berubah */
 typedef boolean (*CommandHandler)(Workspace *workspace);
@@ -29,6 +30,9 @@ static boolean runNew(Workspace *workspace) {
 /* QUIT ditangani langsung oleh runCommand */
 static const CommandEntry COMMANDS[] = {
     {"HELP", "melihat daftar perintah", runHelp},
+    {"PAGEADD", "membuat halaman", commandPageAdd},
+    {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
+    {"PAGEVIEW", "melihat halaman", commandPageView},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };

@@ -2,7 +2,7 @@
 #define PERINTAH_H
 
 #include "boolean.h"
-#include "fitur/workspace.h"
+#include "fitur/header/workspace.h"
 
 typedef enum {
     CMD_CONTINUE,
