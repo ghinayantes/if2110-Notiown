@@ -2,6 +2,7 @@
 #include "adt/header/mesin/mesinkarakter.h"
 #include "adt/header/sederhana/string.h"
 #include "adt/header/sederhana/id.h"
+#include "io/header/display.h"
 #include <stdio.h>
 #include <sys/stat.h>
 #include <stdlib.h>
@@ -659,16 +660,57 @@ boolean loadWorkspaceFromFolder(
     return true;
 }
 
+static void collectSummary(const Workspace *workspace, const char *folder,
+                           JournalSummary *summary) {
+    const BlockEntry *block;
+    const GraphVertex *vertex;
+    const GraphEdge *edge;
+    int i;
+
+    summary->folder = folder;
+    summary->pageCount = subtreeSize(workspace->pages, 0);
+    summary->maxDepth = subtreeDepth(workspace->pages, 0);
+    summary->textBlockCount = 0;
+    summary->checkDoneCount = 0;
+    summary->checkTodoCount = 0;
+    summary->tagCount = tagCount(&workspace->tags);
+    summary->tagUseCount = 0;
+    summary->linkCount = 0;
+    summary->nextPage = getNextPage(&workspace->counter);
+    summary->nextBlock = getNextBlock(&workspace->counter);
+    summary->nextTag = getNextTag(&workspace->counter);
+
+    for (block = workspace->blockStorage; block != NULL; block = block->next) {
+        if (!isCheckBlock(&block->data)) {
+            summary->textBlockCount++;
+        } else if (isBlockChecked(&block->data)) {
+            summary->checkDoneCount++;
+        } else {
+            summary->checkTodoCount++;
+        }
+    }
+
+    for (i = 0; i < summary->tagCount; i++) {
+        summary->tagUseCount += countPagesOfTag(&workspace->tags,
+                                                getTagId(getTagAt(&workspace->tags, i)));
+    }
+
+    for (vertex = firstVertex(workspace->links); vertex != NULL; vertex = nextVertex(vertex)) {
+        for (edge = firstEdge(vertex); edge != NULL; edge = nextEdge(edge)) {
+            summary->linkCount++;
+        }
+    }
+}
+
 boolean initializeNotes(Workspace *workspace) {
     char path[MAX_CONFIG_PATH];
-    BlockEntry *block;
-    int pageCount, blockCount;
+    JournalSummary summary;
 
     if (workspace == NULL) {
         return false;
     }
 
-    puts("Selamat datang di NangorNotes!");
+    printBanner();
 
     while (true) {
         printf("Masukkan folder konfigurasi:\n>>> ");
@@ -699,18 +741,8 @@ boolean initializeNotes(Workspace *workspace) {
             continue;
         }
 
-        pageCount = subtreeSize(workspace->pages, 0);
-        blockCount = 0;
-
-        for (block = workspace->blockStorage;
-             block != NULL;
-             block = block->next) {
-            blockCount++;
-        }
-
-        puts("Konfigurasi berhasil dimuat.");
-        printf("Jurnal berisi %d halaman, %d blok, dan %d tag.\n",
-               pageCount, blockCount, tagCount(&workspace->tags));
+        collectSummary(workspace, path, &summary);
+        printLoadSuccess(&summary);
 
         return true;
     }

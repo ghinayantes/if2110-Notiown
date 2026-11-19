@@ -102,7 +102,7 @@ boolean commandNew(Workspace *workspace) {
 
 boolean commandQuit(const Workspace *workspace) {
     if (workspace->dirty && !promptConfirm("Ada perubahan yang belum disimpan. Tetap keluar? (Y/N)")) {
-        printf("Kembali ke NangorNotes.\n");
+        printf("Kembali ke Notiown.\n");
         return false;
     }
     return true;

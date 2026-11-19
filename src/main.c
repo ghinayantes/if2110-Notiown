@@ -2,6 +2,7 @@
 #include "fitur/header/perintah.h"
 #include "fitur/header/sysInit.h"
 #include "fitur/header/workspace.h"
+#include "io/header/display.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
@@ -19,10 +20,8 @@ int main(void) {
     }
 
     if (initializeNotes(&workspace)) {
-        printf("Ketik HELP; untuk melihat daftar perintah.\n");
-
         while (result == CMD_CONTINUE) {
-            printf(">>> ");
+            printPrompt();
             status = readWord(name);
             if (status == INPUT_EOF) break;
             if (status == INPUT_INVALID) {
@@ -34,6 +33,6 @@ int main(void) {
     }
 
     workspaceDestroy(&workspace);
-    printf("Sampai jumpa!\n");
+    printGoodbye();
     return 0;
 }
