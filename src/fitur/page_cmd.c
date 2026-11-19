@@ -73,16 +73,15 @@ static void printLocation(const TreeNode *node) {
 }
 
 static void printTags(Workspace *workspace, ID pageId) {
-    const MultilistPage *header = findPageHeader(&workspace->pageTags, pageId);
+    const MultilistPage *header = findPageHeader(&workspace->tags.relations, pageId);
     const MultilistRelation *rel = (header == NULL) ? NULL : getFirstRelationOfPage(header);
-    TagEntry *tag;
+    const Tag *tag;
 
     printf("Tag:");
     if (rel == NULL) printf(" (kosong)");
     for (; rel != NULL; rel = getNextRelationInPage(rel)) {
-        tag = workspace->tagStorage;
-        while (tag != NULL && !isEqualID(getTagId(&tag->data), getRelationTagId(rel))) tag = tag->next;
-        if (tag != NULL) printf(" %s", getTagName(&tag->data));
+        tag = findTagById(&workspace->tags, getRelationTagId(rel));
+        if (tag != NULL) printf(" %s", getTagName(tag));
     }
     printf("\n");
 }
