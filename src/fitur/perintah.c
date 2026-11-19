@@ -1,6 +1,7 @@
 #include "adt/header/sederhana/string.h"
 #include "fitur/header/perintah.h"
 #include "fitur/header/tagcommand.h"
+#include "fitur/header/page_cmd.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
