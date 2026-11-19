@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "fitur/sysInit.h"
+#include "fitur/header/sysInit.h"
 
 static int testFolder(const char *path,
                       int expectedPages,
@@ -7,8 +7,7 @@ static int testFolder(const char *path,
                       int expectedTags) {
     Workspace w;
     BlockEntry *block;
-    TagEntry *tag;
-    int pages, blocks = 0, tags = 0;
+    int pages, blocks = 0, tags;
     boolean valid;
 
     if (!workspaceInit(&w)) {
@@ -30,10 +29,7 @@ static int testFolder(const char *path,
         blocks++;
     }
 
-    for (tag = w.tagStorage; tag != NULL;
-         tag = tag->next) {
-        tags++;
-    }
+    tags = tagCount(&w.tags);
 
     printf("%s: %s\n", path,
            valid &&

@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "fitur/sysInit.h"
+#include "fitur/header/sysInit.h"
 
 int main(void) {
     char path[MAX_CONFIG_PATH];

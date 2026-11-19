@@ -10,11 +10,10 @@ boolean workspaceInit(Workspace *workspace) {
     resetCounter(&workspace->counter);
     workspace->dirty = false;
     createGraph(&workspace->links);
-    createMultilist(&workspace->pageTags);
+    createTagState(&workspace->tags);
 
     workspace->pageStorage = NULL;
     workspace->blockStorage = NULL;
-    workspace->tagStorage = NULL;
     workspace->pages.root = NULL;
     workspace->pageBlocks = NULL;
 
@@ -28,16 +27,15 @@ boolean workspaceInit(Workspace *workspace) {
 void workspaceDestroy(Workspace *workspace) {
     PageEntry *page;
     BlockEntry *block;
-    TagEntry *tag;
     PageBlocks *pageBlocks;
 
     if (workspace == NULL) {
         return;
     }
 
-    clearMultilist(&workspace->pageTags);
     clearGraph(&workspace->links);
     clearTree(&workspace->pages);
+    clearTagState(&workspace->tags);
 
     while (workspace->pageBlocks != NULL) {
         pageBlocks = workspace->pageBlocks;
@@ -57,12 +55,6 @@ void workspaceDestroy(Workspace *workspace) {
         block = workspace->blockStorage;
         workspace->blockStorage = block->next;
         free(block);
-    }
-
-    while (workspace->tagStorage != NULL) {
-        tag = workspace->tagStorage;
-        workspace->tagStorage = tag->next;
-        free(tag);
     }
 
     resetCounter(&workspace->counter);
@@ -106,14 +98,6 @@ boolean workspaceAddPage(Workspace *workspace, Page page) {
     }
 
     if (!addVertex(&workspace->links, pageId)) {
-        deleteNode(&workspace->pages, pageId);
-        free(blocks);
-        free(entry);
-        return false;
-    }
-
-    if (!addPageHeader(&workspace->pageTags, page.pageId)) {
-        deleteVertex(&workspace->links, pageId);
         deleteNode(&workspace->pages, pageId);
         free(blocks);
         free(entry);
@@ -179,44 +163,6 @@ boolean workspaceAddBlock(Workspace *workspace, Block block, int position) {
 
     entry->next = workspace->blockStorage;
     workspace->blockStorage = entry;
-
-    return true;
-}
-
-boolean workspaceAddTag(Workspace *workspace, Tag tag) {
-    TagEntry *entry;
-    TagEntry *current;
-
-    if (workspace == NULL ||
-        tag.tagId.prefix != 'T' ||
-        tag.tagId.angka <= 0 ||
-        !isTagNameValid(tag.name)) {
-        return false;
-    }
-
-    current = workspace->tagStorage;
-    while (current != NULL) {
-        if (current->data.tagId.angka == tag.tagId.angka ||
-            compareTagName(&current->data, &tag) == 0) {
-            return false;
-        }
-        current = current->next;
-    }
-
-    entry = malloc(sizeof(TagEntry));
-    if (entry == NULL) {
-        return false;
-    }
-
-    entry->data = tag;
-
-    if (!addTagHeader(&workspace->pageTags, tag.tagId)) {
-        free(entry);
-        return false;
-    }
-
-    entry->next = workspace->tagStorage;
-    workspace->tagStorage = entry;
 
     return true;
 }

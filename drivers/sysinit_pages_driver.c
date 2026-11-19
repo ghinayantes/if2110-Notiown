@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "fitur/sysInit.h"
+#include "fitur/header/sysInit.h"
 
 static void testFolder(const char *path, int expected) {
     Workspace workspace;

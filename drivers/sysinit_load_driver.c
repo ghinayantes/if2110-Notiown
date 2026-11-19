@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "fitur/sysInit.h"
+#include "fitur/header/sysInit.h"
 
 static int checkWorkspace(
     Workspace *w,
@@ -9,21 +9,15 @@ static int checkWorkspace(
 ) {
     int pageCount = subtreeSize(w->pages, 0);
     int blockCount = 0;
-    int tagCount = 0;
     BlockEntry *b;
-    TagEntry *t;
 
     for (b = w->blockStorage; b != NULL; b = b->next) {
         blockCount++;
     }
 
-    for (t = w->tagStorage; t != NULL; t = t->next) {
-        tagCount++;
-    }
-
     return pageCount == pages &&
            blockCount == blocks &&
-           tagCount == tags;
+           tagCount(&w->tags) == tags;
 }
 
 int main(void) {

@@ -1,6 +1,6 @@
 
 #include <stdio.h>
-#include "fitur/workspace.h"
+#include "fitur/header/workspace.h"
 
 int main(void) {
     Workspace workspace;
@@ -12,7 +12,6 @@ int main(void) {
 
     Block b1, bDuplikat;
     ID idB1 = {'B', 1};
-    Tag t1, tDuplikat;
     ID idT1 = {'T', 1};
     ID idT2 = {'T', 2};
 
@@ -63,23 +62,18 @@ int main(void) {
         workspace.blockStorage != NULL &&
         workspace.blockStorage->next == NULL ? "PASS" : "FAIL");
 
-    createTag(idT1, "anomali", &t1);
-
     printf("Test 9 (Tag valid): %s\n",
-        workspaceAddTag(&workspace, t1) ? "PASS" : "FAIL");
-
-    createTag(idT2, "anomali", &tDuplikat);
+        restoreTag(&workspace.tags, idT1, "anomali") == TAG_OK ? "PASS" : "FAIL");
 
     printf("Test 10 (nama Tag duplikat): %s\n",
-        !workspaceAddTag(&workspace, tDuplikat) ? "PASS" : "FAIL");
+        restoreTag(&workspace.tags, idT2, "anomali") == TAG_NAME_EXISTS ? "PASS" : "FAIL");
 
     printf("Test 11 (jumlah Tag): %s\n",
-        workspace.tagStorage != NULL &&
-        workspace.tagStorage->next == NULL ? "PASS" : "FAIL");
+        tagCount(&workspace.tags) == 1 ? "PASS" : "FAIL");
 
-    printf("Test 12 (Multilist Tag): %s\n",
-        findTagHeader(&workspace.pageTags, idT1) != NULL
-        ? "PASS" : "FAIL");
+    printf("Test 12 (relasi Tag): %s\n",
+        attachTag(&workspace.tags, &workspace.pages, idP1, idT1) == TAG_OK &&
+        countPagesOfTag(&workspace.tags, idT1) == 1 ? "PASS" : "FAIL");
 
     workspaceDestroy(&workspace);
 

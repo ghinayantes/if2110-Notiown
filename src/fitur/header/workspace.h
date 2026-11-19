@@ -3,12 +3,11 @@
 
 #include "adt/header/sederhana/page.h"
 #include "adt/header/sederhana/block.h"
-#include "adt/header/sederhana/tag.h"
 #include "adt/header/sederhana/idcounter.h"
 #include "adt/header/tree/tree.h"
 #include "adt/header/graph/graph.h"
-#include "adt/header/multilist/multilist.h"
 #include "adt/header/linkedlist/linkedlist.h"
+#include "fitur/header/tagfitur.h"
 
 /* Node penyimpanan Page */
 typedef struct PageEntry {
@@ -22,12 +21,6 @@ typedef struct BlockEntry {
     struct BlockEntry *next;
 } BlockEntry;
 
-/* Node penyimpanan Tag */
-typedef struct TagEntry {
-    Tag data;
-    struct TagEntry *next;
-} TagEntry;
-
 /* Menyimpan urutan blok milik satu halaman. Setiap halaman memiliki LinkedList tersendiri. */
 typedef struct PageBlocks {
     int pageId;
@@ -40,14 +33,13 @@ typedef struct PageBlocks {
 typedef struct {
     IDCounter counter;
     boolean dirty;
+    TagState tags;
 
     Tree pages;
     Graph links;
-    Multilist pageTags;
 
     PageEntry *pageStorage;
     BlockEntry *blockStorage;
-    TagEntry *tagStorage;
 
     PageBlocks *pageBlocks;
 } Workspace;
@@ -62,14 +54,14 @@ boolean workspaceInit(Workspace *workspace);
 
 /* Membebaskan seluruh memori yang dimiliki Workspace.
    I.S. workspace tidak NULL dan sudah berhasil diinisialisasi.
-   F.S. Seluruh node Tree, Graph, dan Multilist dibebaskan.
+   F.S. Seluruh node Tree, Graph, dan data tag dibebaskan.
         Workspace kembali ke kondisi kosong dan counter direset. */
 void workspaceDestroy(Workspace *workspace);
 
 /* Menambahkan Page ke Workspace.
    I.S. workspace sudah diinisialisasi, page valid.
    F.S. Jika ID belum ada, parent tersedia, dan alokasi berhasil,
-        Page disimpan dan didaftarkan ke Tree, Graph, serta Multilist.
+        Page disimpan dan didaftarkan ke Tree serta Graph.
         Jika gagal, Workspace tidak berubah.
    Mengembalikan true jika berhasil, false jika gagal. */
 boolean workspaceAddPage(Workspace *workspace, Page page);
@@ -83,13 +75,5 @@ boolean workspaceAddPage(Workspace *workspace, Page page);
         Jika gagal, Workspace tidak berubah.
    Mengembalikan true jika berhasil, false jika gagal. */
 boolean workspaceAddBlock(Workspace *workspace, Block block, int position);
-
-/* Menambahkan Tag ke Workspace.
-   I.S. workspace sudah diinisialisasi, tag valid.
-   F.S. Jika ID dan nama tag unik serta alokasi berhasil,
-        Tag disimpan dan didaftarkan ke Multilist.
-        Jika gagal, Workspace tidak berubah.
-   Mengembalikan true jika berhasil, false jika gagal. */
-boolean workspaceAddTag(Workspace *workspace, Tag tag);
 
 #endif

@@ -1,10 +1,9 @@
+#include "adt/header/sederhana/string.h"
 #include "fitur/header/perintah.h"
+#include "fitur/header/tagcommand.h"
+#include "io/header/input.h"
 
 #include <stdio.h>
-
-#include "adt/header/sederhana/string.h"
-#include "io/header/input.h"
-#include "fitur/header/page_cmd.h"
 
 /* Handler mengembalikan true jika data workspace berubah */
 typedef boolean (*CommandHandler)(Workspace *workspace);
@@ -14,6 +13,38 @@ typedef struct {
     const char *description;
     CommandHandler handler;
 } CommandEntry;
+
+static boolean runTagAdd(Workspace *workspace) {
+    return commandTagAdd(&workspace->tags, &workspace->counter);
+}
+
+static boolean runTagDelete(Workspace *workspace) {
+    return commandTagDelete(&workspace->tags);
+}
+
+static boolean runTagList(Workspace *workspace) {
+    commandTagList(&workspace->tags);
+    return false;
+}
+
+static boolean runTag(Workspace *workspace) {
+    return commandTag(&workspace->tags, &workspace->pages);
+}
+
+static boolean runUntag(Workspace *workspace) {
+    return commandUntag(&workspace->tags, &workspace->pages);
+}
+
+static boolean runPageTags(Workspace *workspace) {
+    commandPageTags(&workspace->tags, &workspace->pages);
+    return false;
+}
+
+static boolean runTagPages(Workspace *workspace) {
+    commandTagPages(&workspace->tags, &workspace->pages);
+    return false;
+}
+
 
 static boolean runHelp(Workspace *workspace) {
     (void)workspace;
@@ -29,6 +60,13 @@ static boolean runNew(Workspace *workspace) {
 
 /* QUIT ditangani langsung oleh runCommand */
 static const CommandEntry COMMANDS[] = {
+    {"TAGADD", "membuat tag", runTagAdd},
+    {"TAGDELETE", "menghapus tag dari katalog dan seluruh halaman", runTagDelete},
+    {"TAGLIST", "melihat katalog tag", runTagList},
+    {"TAG", "memasang tag pada halaman", runTag},
+    {"UNTAG", "melepas tag dari halaman", runUntag},
+    {"PAGETAGS", "melihat tag suatu halaman", runPageTags},
+    {"TAGPAGES", "melihat halaman pemakai tag", runTagPages},
     {"HELP", "melihat daftar perintah", runHelp},
     {"PAGEADD", "membuat halaman", commandPageAdd},
     {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
