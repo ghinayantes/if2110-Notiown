@@ -1,13 +1,24 @@
 #include "fitur/header/blockcommand.h"
 #include "fitur/header/blockfitur.h"
+#include "adt/header/mesin/mesinkarakter.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
 
+static boolean inputMarked(void) {
+    if (currentChar == MARK) return true;
+    puts("Input harus diakhiri ';'.");
+    return false;
+}
+
+static boolean readCommandWord(const char *prompt, char *buf) {
+    return promptWord(prompt, buf) && inputMarked();
+}
+
 static boolean readPageId(const Workspace *workspace, ID *pageId) {
     char buf[MAX_LEN + 1];
 
-    if (!promptWord("Masukkan ID halaman:", buf) ||
+    if (!readCommandWord("Masukkan ID halaman:", buf) ||
         !parseIDPrefix(buf, 'P', pageId) || pageId->angka < 1) {
         puts("ID halaman tidak valid; gunakan P1 dan seterusnya, bukan P0.");
         return false;
@@ -22,7 +33,7 @@ static boolean readPageId(const Workspace *workspace, ID *pageId) {
 static boolean readBlockId(const Workspace *workspace, ID *blockId) {
     char buf[MAX_LEN + 1];
 
-    if (!promptWord("Masukkan ID blok:", buf) ||
+    if (!readCommandWord("Masukkan ID blok:", buf) ||
         !parseIDPrefix(buf, 'B', blockId) || blockId->angka < 1) {
         puts("ID blok tidak valid; gunakan B1 dan seterusnya.");
         return false;
@@ -37,7 +48,7 @@ static boolean readBlockId(const Workspace *workspace, ID *blockId) {
 static boolean readPosition(const char *prompt, int maximum, int *position) {
     char buf[MAX_LEN + 1];
 
-    if (!promptWord(prompt, buf) || !strtoint(buf, position) ||
+    if (!readCommandWord(prompt, buf) || !strtoint(buf, position) ||
         *position < 1 || *position > maximum) {
         printf("Posisi harus berupa bilangan bulat dari 1 sampai %d.\n", maximum);
         return false;
@@ -46,9 +57,11 @@ static boolean readPosition(const char *prompt, int maximum, int *position) {
 }
 
 static boolean readText(char *text) {
-    if (promptText("Masukkan teks:", text)) return true;
-    printf("Teks blok tidak boleh kosong atau melebihi %d karakter.\n", MAX_LEN);
-    return false;
+    if (!promptText("Masukkan teks:", text)) {
+        printf("Teks blok tidak boleh kosong atau melebihi %d karakter.\n", MAX_LEN);
+        return false;
+    }
+    return inputMarked();
 }
 
 static boolean reportStatus(BlockStatus status) {
@@ -77,7 +90,7 @@ boolean commandBlockAdd(Workspace *workspace) {
     const LinkedList *blocks;
 
     if (!readPageId(workspace, &pageId)) return false;
-    if (!promptWord("Masukkan tipe blok (TEXT/CHECK):", buf) || !parseBlockType(buf, &type)) {
+    if (!readCommandWord("Masukkan tipe blok (TEXT/CHECK):", buf) || !parseBlockType(buf, &type)) {
         puts("Tipe blok harus TEXT atau CHECK.");
         return false;
     }
@@ -111,7 +124,7 @@ boolean commandCheck(Workspace *workspace) {
     if (!readBlockId(workspace, &blockId)) return false;
     block = findBlockById(workspace, blockId);
     if (!isCheckBlock(block)) return reportStatus(BLOCK_NOT_CHECKLIST);
-    if (!promptWord("Masukkan status (TODO/DONE):", buf) || !parseBlockStatus(buf, &checked)) {
+    if (!readCommandWord("Masukkan status (TODO/DONE):", buf) || !parseBlockStatus(buf, &checked)) {
         puts("Status checklist harus TODO atau DONE.");
         return false;
     }
