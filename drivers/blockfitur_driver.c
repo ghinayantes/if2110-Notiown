@@ -331,6 +331,50 @@ static void testDeleteBlock(void) {
     workspaceDestroy(&workspace);
 }
 
+/* Mengecek blok hasil LOAD, teks MAX_LEN, dan counter yang menunjuk ID terpakai. */
+static void testLoadedBlock(void) {
+    Workspace workspace;
+    Block loaded;
+    Block *block;
+    ID id = createID('B', 77);
+    char text[MAX_LEN + 1];
+    int harap[] = {42};
+    int i;
+
+    printf("== blok hasil LOAD dan batas teks ==\n");
+    if (!setupWorkspace(&workspace)) return;
+    cek("siapkan B40 hasil LOAD", createBlock(createID('B', 40), createID('P', 1),
+        BLOCK_CHECK, "Checklist dimuat", &loaded) && setBlockChecked(&loaded, true)
+        && workspaceAddBlock(&workspace, loaded, 1));
+    createCounter(1, 3, 41, 1, &workspace.counter);
+    cek("edit blok hasil LOAD", editBlock(&workspace, createID('B', 40), "Teks baru") == BLOCK_OK);
+    block = findBlockById(&workspace, createID('B', 40));
+    cek("status hasil LOAD tetap DONE", block != NULL && isBlockChecked(block));
+    workspace.dirty = false;
+    cek("move posisi sama pada blok hasil LOAD tidak dirty",
+        moveBlock(&workspace, createID('B', 40), 1) == BLOCK_OK && !workspace.dirty);
+    for (i = 0; i < MAX_LEN; i++) text[i] = 'a';
+    text[MAX_LEN] = '\0';
+    cek("teks tepat MAX_LEN diterima dan memakai counter LOAD",
+        addBlock(&workspace, createID('P', 2), BLOCK_TEXT, 1, text, &id) == BLOCK_OK
+        && id.angka == 41);
+    block = findBlockById(&workspace, createID('B', 41));
+    cek("teks tidak terpotong", block != NULL && strlength(getBlockText(block)) == MAX_LEN);
+    cek("hapus blok hasil LOAD", deleteBlock(&workspace, createID('B', 40)) == BLOCK_OK);
+    cek("ID hasil LOAD yang dihapus tidak dipakai ulang",
+        addBlock(&workspace, createID('P', 1), BLOCK_TEXT, 1, "Baru", &id) == BLOCK_OK
+        && id.angka == 42);
+    createCounter(1, 3, 41, 1, &workspace.counter);
+    workspace.dirty = false;
+    id = createID('B', 77);
+    cek("counter menunjuk ID yang masih terpakai ditolak",
+        addBlock(&workspace, createID('P', 1), BLOCK_TEXT, 2, "Duplikat", &id) == BLOCK_ID_EXISTS);
+    cek("penolakan tidak mengubah list, counter, dirty, atau ID output",
+        urutanSesuai(&workspace, 1, harap, 1) && getNextBlock(&workspace.counter) == 41
+        && !workspace.dirty && id.angka == 77);
+    workspaceDestroy(&workspace);
+}
+
 int main(void) {
     testAddBlock();
     testAddBlockTolak();
@@ -339,6 +383,7 @@ int main(void) {
     testCheckBlock();
     testMoveBlock();
     testDeleteBlock();
+    testLoadedBlock();
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
 }
