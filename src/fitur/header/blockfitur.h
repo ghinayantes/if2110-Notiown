@@ -25,6 +25,10 @@ Block *findBlockById(const Workspace *workspace, ID blockId);
    Mengembalikan list blok halaman, atau NULL jika halaman invalid/tidak ada. */
 const LinkedList *findBlocksByPage(const Workspace *workspace, ID pageId);
 
+/* I.S. workspace sudah diinisialisasi.
+   Mengembalikan posisi blok pada halaman pemiliknya, atau 0 jika tidak ada. */
+int getBlockPosition(const Workspace *workspace, ID blockId);
+
 /* BLOCKADD. I.S. workspace valid; text dan newId tidak NULL.
    F.S. Jika berhasil, blok disisipkan, *newId diisi, counter naik, dan dirty true.
         Jika gagal, seluruh data, counter, dan *newId tidak berubah. */
@@ -40,5 +44,15 @@ BlockStatus editBlock(Workspace *workspace, ID blockId, const char *text);
    F.S. Checklist mendapat status false (TODO) atau true (DONE), tanpa mengubah teks.
         TEXT/status invalid ditolak. Status sama tidak menambah perubahan. */
 BlockStatus checkBlock(Workspace *workspace, ID blockId, boolean checked);
+
+/* BLOCKMOVE. I.S. workspace valid.
+   F.S. Blok dipindah pada halaman yang sama jika posisi 1..n.
+        Posisi sama tetap berhasil tanpa dirty. Input invalid tidak mengubah data. */
+BlockStatus moveBlock(Workspace *workspace, ID blockId, int position);
+
+/* BLOCKDELETE. I.S. workspace valid.
+   F.S. Node list dan storage blok dihapus, dirty true; counter tidak turun.
+        ID invalid/tidak tersedia ditolak. Referensi blok terhapus tidak berlaku. */
+BlockStatus deleteBlock(Workspace *workspace, ID blockId);
 
 #endif

@@ -237,12 +237,108 @@ static void testCheckBlock(void) {
     workspaceDestroy(&workspace);
 }
 
+/* Mengecek perpindahan kedua arah tanpa mengganti blok atau halaman pemilik. */
+static void testMoveBlock(void) {
+    Workspace workspace;
+    ID id;
+    Block *block;
+    int awal[] = {1, 2, 3};
+    int akhir[] = {2, 3, 1};
+    int tengah[] = {1, 3, 2};
+    int halamanDua[] = {4};
+
+    printf("== BLOCKMOVE ==\n");
+    if (!setupWorkspace(&workspace)) return;
+    cek("siapkan empat blok di dua halaman", addBlock(&workspace, createID('P', 1),
+        BLOCK_TEXT, 1, "Pertama", &id) == BLOCK_OK
+        && addBlock(&workspace, createID('P', 1), BLOCK_CHECK, 2, "Checklist", &id) == BLOCK_OK
+        && addBlock(&workspace, createID('P', 1), BLOCK_TEXT, 3, "Terakhir", &id) == BLOCK_OK
+        && addBlock(&workspace, createID('P', 2), BLOCK_TEXT, 1, "Halaman lain", &id) == BLOCK_OK);
+    checkBlock(&workspace, createID('B', 2), true);
+    block = findBlockById(&workspace, createID('B', 2));
+    cek("pindah awal ke akhir", moveBlock(&workspace, createID('B', 1), 3) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, akhir, 3));
+    cek("pindah akhir ke awal", moveBlock(&workspace, createID('B', 1), 1) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, awal, 3));
+    cek("pindah tengah ke kanan", moveBlock(&workspace, createID('B', 2), 3) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, tengah, 3));
+    cek("pindah tengah ke kiri", moveBlock(&workspace, createID('B', 2), 2) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, awal, 3));
+    cek("lookup posisi mengikuti urutan", getBlockPosition(&workspace, createID('B', 2)) == 2);
+    cek("blok tetap objek yang sama beserta statusnya", block != NULL
+        && findBlockById(&workspace, createID('B', 2)) == block && isBlockChecked(block)
+        && getBlockPageId(block).angka == 1 && strequal(getBlockText(block), "Checklist"));
+    workspace.dirty = false;
+    cek("posisi sama berhasil tanpa dirty", moveBlock(&workspace, createID('B', 2), 2)
+        == BLOCK_OK && !workspace.dirty);
+    cek("posisi 0 ditolak", moveBlock(&workspace, createID('B', 2), 0) == BLOCK_POSITION_INVALID);
+    cek("posisi negatif ditolak", moveBlock(&workspace, createID('B', 2), -1) == BLOCK_POSITION_INVALID);
+    cek("posisi n+1 ditolak", moveBlock(&workspace, createID('B', 2), 4) == BLOCK_POSITION_INVALID);
+    cek("posisi sangat besar ditolak", moveBlock(&workspace, createID('B', 2),
+        MAX_INT) == BLOCK_POSITION_INVALID);
+    cek("blok tidak tersedia ditolak", moveBlock(&workspace, createID('B', 99), 1) == BLOCK_NOT_FOUND);
+    cek("lookup posisi blok tidak tersedia menghasilkan 0",
+        getBlockPosition(&workspace, createID('B', 99)) == 0);
+    cek("list, counter, dan dirty tetap setelah penolakan", urutanSesuai(&workspace, 1, awal, 3)
+        && urutanSesuai(&workspace, 2, halamanDua, 1)
+        && getNextBlock(&workspace.counter) == 5 && !workspace.dirty);
+    workspaceDestroy(&workspace);
+}
+
+/* Mengecek hapus node dan storage tanpa memakai ulang ID yang sudah dihapus. */
+static void testDeleteBlock(void) {
+    Workspace workspace;
+    ID id;
+    int tiga[] = {1, 3, 4};
+    int dua[] = {1, 3};
+    int satu[] = {3};
+    int halamanDua[] = {5};
+    int i;
+
+    printf("== BLOCKDELETE ==\n");
+    if (!setupWorkspace(&workspace)) return;
+    for (i = 1; i <= 4; i++) {
+        cek("siapkan blok P1", addBlock(&workspace, createID('P', 1),
+            BLOCK_TEXT, i, "Catatan", &id) == BLOCK_OK);
+    }
+    cek("siapkan blok P2", addBlock(&workspace, createID('P', 2),
+        BLOCK_CHECK, 1, "Halaman lain", &id) == BLOCK_OK);
+    workspace.dirty = false;
+    cek("hapus tengah B2", deleteBlock(&workspace, createID('B', 2)) == BLOCK_OK);
+    cek("B2 hilang dari lookup dan list", findBlockById(&workspace, createID('B', 2)) == NULL
+        && getBlockPosition(&workspace, createID('B', 2)) == 0
+        && urutanSesuai(&workspace, 1, tiga, 3) && workspace.dirty);
+    cek("hapus akhir B4", deleteBlock(&workspace, createID('B', 4)) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, dua, 2));
+    cek("hapus awal B1", deleteBlock(&workspace, createID('B', 1)) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, satu, 1));
+    cek("hapus satu-satunya blok P1", deleteBlock(&workspace, createID('B', 3)) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, NULL, 0));
+    cek("blok P2 dan storage-nya tetap", urutanSesuai(&workspace, 2, halamanDua, 1)
+        && workspace.blockStorage != NULL && workspace.blockStorage->next == NULL
+        && getBlockId(&workspace.blockStorage->data).angka == 5);
+    cek("counter tidak turun setelah penghapusan", getNextBlock(&workspace.counter) == 6);
+    workspace.dirty = false;
+    cek("hapus ID yang sudah terhapus ditolak",
+        deleteBlock(&workspace, createID('B', 2)) == BLOCK_NOT_FOUND);
+    cek("ID invalid ditolak", deleteBlock(&workspace, createID('P', 5)) == BLOCK_NOT_FOUND
+        && deleteBlock(&workspace, createID('B', 0)) == BLOCK_NOT_FOUND);
+    cek("penolakan tidak mengubah dirty", !workspace.dirty);
+    cek("blok baru menggunakan B6, bukan ID lama", addBlock(&workspace, createID('P', 1),
+        BLOCK_TEXT, 1, "Baru", &id) == BLOCK_OK && id.angka == 6);
+    cek("hapus seluruh storage tersisa", deleteBlock(&workspace, createID('B', 5)) == BLOCK_OK
+        && deleteBlock(&workspace, createID('B', 6)) == BLOCK_OK && workspace.blockStorage == NULL);
+    workspaceDestroy(&workspace);
+}
+
 int main(void) {
     testAddBlock();
     testAddBlockTolak();
     testCounterBlock();
     testEditBlock();
     testCheckBlock();
+    testMoveBlock();
+    testDeleteBlock();
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
 }

@@ -1,6 +1,7 @@
 #include "fitur/header/blockfitur.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
 static PageBlocks *findPageBlocks(const Workspace *workspace, ID pageId) {
     PageBlocks *entry = workspace->pageBlocks;
@@ -24,6 +25,21 @@ Block *findBlockById(const Workspace *workspace, ID blockId) {
 const LinkedList *findBlocksByPage(const Workspace *workspace, ID pageId) {
     PageBlocks *entry = findPageBlocks(workspace, pageId);
     return (entry == NULL) ? NULL : &entry->blocks;
+}
+
+int getBlockPosition(const Workspace *workspace, ID blockId) {
+    Block *block = findBlockById(workspace, blockId);
+    const LinkedList *blocks;
+    const LinkedListNode *node;
+    int position = 1;
+
+    if (block == NULL) return 0;
+    blocks = findBlocksByPage(workspace, getBlockPageId(block));
+    if (blocks == NULL) return 0;
+    for (node = blocks->first; node != NULL; node = node->next, position++) {
+        if (node->block == block) return position;
+    }
+    return 0;
 }
 
 BlockStatus addBlock(Workspace *workspace, ID pageId, BlockType type,
@@ -67,5 +83,42 @@ BlockStatus checkBlock(Workspace *workspace, ID blockId, boolean checked) {
     if (checked != false && checked != true) return BLOCK_STATUS_INVALID;
     if (isBlockChecked(block) != checked) workspace->dirty = true;
     setBlockChecked(block, checked);
+    return BLOCK_OK;
+}
+
+BlockStatus moveBlock(Workspace *workspace, ID blockId, int position) {
+    Block *block = findBlockById(workspace, blockId);
+    PageBlocks *pageBlocks;
+    int oldPosition;
+
+    if (block == NULL) return BLOCK_NOT_FOUND;
+    pageBlocks = findPageBlocks(workspace, getBlockPageId(block));
+    oldPosition = getBlockPosition(workspace, blockId);
+    if (pageBlocks == NULL || oldPosition == 0) return BLOCK_NOT_FOUND;
+    if (!moveList(&pageBlocks->blocks, oldPosition, position)) return BLOCK_POSITION_INVALID;
+    if (oldPosition != position) workspace->dirty = true;
+    return BLOCK_OK;
+}
+
+BlockStatus deleteBlock(Workspace *workspace, ID blockId) {
+    Block *block = findBlockById(workspace, blockId);
+    Block *removed;
+    BlockEntry **link = &workspace->blockStorage;
+    BlockEntry *entry;
+    PageBlocks *pageBlocks;
+    int position;
+
+    if (block == NULL) return BLOCK_NOT_FOUND;
+    pageBlocks = findPageBlocks(workspace, getBlockPageId(block));
+    position = getBlockPosition(workspace, blockId);
+    if (pageBlocks == NULL || position == 0) return BLOCK_NOT_FOUND;
+    while (*link != NULL && &(*link)->data != block) link = &(*link)->next;
+    if (*link == NULL) return BLOCK_NOT_FOUND;
+    if (!deleteList(&pageBlocks->blocks, position, &removed)) return BLOCK_NOT_FOUND;
+
+    entry = *link;
+    *link = entry->next;
+    free(entry);
+    workspace->dirty = true;
     return BLOCK_OK;
 }
