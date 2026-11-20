@@ -47,3 +47,25 @@ BlockStatus addBlock(Workspace *workspace, ID pageId, BlockType type,
     *newId = blockId;
     return BLOCK_OK;
 }
+
+BlockStatus editBlock(Workspace *workspace, ID blockId, const char *text) {
+    Block *block = findBlockById(workspace, blockId);
+    boolean changed;
+
+    if (block == NULL) return BLOCK_NOT_FOUND;
+    changed = !strequal(getBlockText(block), text);
+    if (!setBlockText(block, text)) return BLOCK_TEXT_INVALID;
+    if (changed) workspace->dirty = true;
+    return BLOCK_OK;
+}
+
+BlockStatus checkBlock(Workspace *workspace, ID blockId, boolean checked) {
+    Block *block = findBlockById(workspace, blockId);
+
+    if (block == NULL) return BLOCK_NOT_FOUND;
+    if (!isCheckBlock(block)) return BLOCK_NOT_CHECKLIST;
+    if (checked != false && checked != true) return BLOCK_STATUS_INVALID;
+    if (isBlockChecked(block) != checked) workspace->dirty = true;
+    setBlockChecked(block, checked);
+    return BLOCK_OK;
+}
