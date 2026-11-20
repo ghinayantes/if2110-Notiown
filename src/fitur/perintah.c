@@ -2,6 +2,7 @@
 #include "fitur/header/perintah.h"
 #include "fitur/header/tagcommand.h"
 #include "fitur/header/page_cmd.h"
+#include "fitur/header/blockcommand.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
@@ -72,6 +73,11 @@ static const CommandEntry COMMANDS[] = {
     {"PAGEADD", "membuat halaman", commandPageAdd},
     {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
     {"PAGEVIEW", "melihat halaman", commandPageView},
+    {"BLOCKADD", "menyisipkan blok TEXT atau CHECK", commandBlockAdd},
+    {"BLOCKEDIT", "mengganti teks blok", commandBlockEdit},
+    {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
+    {"BLOCKDELETE", "menghapus blok", commandBlockDelete},
+    {"CHECK", "mengubah status checklist menjadi TODO atau DONE", commandCheck},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };
