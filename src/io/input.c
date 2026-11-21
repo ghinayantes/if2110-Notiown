@@ -20,6 +20,10 @@ boolean promptWord(const char *prompt, char *buf) {
     return readWord(buf) == INPUT_OK;
 }
 
+static boolean isBlankChar(int c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
+
 boolean promptText(const char *prompt, char *buf) {
     int len = 0;
     boolean overflow = false;
@@ -28,10 +32,10 @@ boolean promptText(const char *prompt, char *buf) {
     IgnoreBlanks();
     while (!EOP) {
         if (len < MAX_LEN) buf[len++] = (char)currentChar;
-        else if (currentChar != ' ' && currentChar != '\t') overflow = true;
+        else if (!isBlankChar(currentChar)) overflow = true;
         ADV();
     }
-    while (len > 0 && (buf[len - 1] == ' ' || buf[len - 1] == '\t')) len--;
+    while (len > 0 && isBlankChar(buf[len - 1])) len--;
     buf[len] = '\0';
     return len > 0 && !overflow;
 }
