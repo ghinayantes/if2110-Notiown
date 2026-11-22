@@ -7,6 +7,7 @@ static void countNode(const Workspace *workspace, const TreeNode *node, int *pag
     const LinkedList *list = findBlocksByPage(workspace, createID('P', node->pageId));
     const TreeNode *child;
 
+    (*pages)++;
     if (list != NULL) *blocks +=listLength(*list);
     for (child = node->firstChild; child != NULL; child = child->nextSibling) {
         countNode(workspace, child, pages, blocks);
