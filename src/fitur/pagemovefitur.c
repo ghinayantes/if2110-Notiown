@@ -26,6 +26,7 @@ PageOpStatus movePage(Workspace *workspace, ID pageId, ID newParentId) {
     if (isP0(pageId)) return PAGEOP_IS_ROOT;
     node = findNode(workspace->pages, pageId.angka);
     if (node == NULL) return PAGEOP_NOT_FOUND;
+    if (findNode(workspace->pages, newParentId.angka) == NULL) return PAGEOP_PARENT_NOT_FOUND;
     if (isEqualID(pageId, newParentId)) return PAGEOP_MOVE_TO_SELF;
     if (isInSubtree(workspace->pages, pageId.angka, newParentId.angka)) return PAGEOP_MOVE_INTO_SUBTREE;
     if (node->parent->pageId == newParentId.angka) return PAGEOP_SAME_PARENT;
