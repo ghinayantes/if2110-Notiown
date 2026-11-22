@@ -3,6 +3,7 @@
 #include "fitur/header/tagcommand.h"
 #include "fitur/header/page_cmd.h"
 #include "fitur/header/blockcommand.h"
+#include "fitur/header/pagemovecommand.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
@@ -73,6 +74,8 @@ static const CommandEntry COMMANDS[] = {
     {"PAGEADD", "membuat halaman", commandPageAdd},
     {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
     {"PAGEVIEW", "melihat halaman", commandPageView},
+    {"PAGEMOVE", "memindahkan halaman beserta subhalamannya", commandPageMove},
+    {"PAGEDELETE", "menghapus halaman beserta subhalaman dan bloknya", commandPageDelete},
     {"BLOCKADD", "menyisipkan blok TEXT atau CHECK", commandBlockAdd},
     {"BLOCKEDIT", "mengganti teks blok", commandBlockEdit},
     {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
