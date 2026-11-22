@@ -28,6 +28,7 @@ boolean commandPageMove(Workspace *workspace) {
         case PAGEOP_IS_ROOT: puts("Pemindahan gagal: P0 (Workspace) tidak dapat dipindahkan."); break;
         case PAGEOP_NOT_FOUND: printf("Pemindahan gagal: halaman P%d tidak ditemukan.\n", pageId.angka); break;
         case PAGEOP_PARENT_NOT_FOUND: printf("Pemindahan gagal: parent P%d tidak ditemukan.\n", parentId.angka); break;
+        case PAGEOP_MOVE_TO_SELF: puts("Pemindahan gagal: halaman tidak dapat dipindahkan ke dirinya sendiri."); break;
         case PAGEOP_MOVE_INTO_SUBTREE:
             printf("Pemindahan gagal: P%d berada di dalam subtree P%d.\n", parentId.angka, pageId.angka);
             break;
