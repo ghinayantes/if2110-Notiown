@@ -62,6 +62,10 @@ boolean commandPageDelete(Workspace *workspace) {
         puts("Penghapusan dibatalkan.");
         return false;
     }
+    if (deletePage(workspace, pageId) != PAGEOP_OK) {
+        puts("Penghapusan gagal.");
+        return false;
+    }
     printf("%d halaman dan %d blok berhasil dihapus.\n", pages, blocks);
     return true;
 }
