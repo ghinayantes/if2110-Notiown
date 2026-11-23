@@ -3,6 +3,7 @@
 #include "fitur/header/tagcommand.h"
 #include "fitur/header/page_cmd.h"
 #include "fitur/header/blockcommand.h"
+#include "fitur/header/linkcommand.h"
 #include "io/header/input.h"
 
 #include <stdio.h>
@@ -78,6 +79,10 @@ static const CommandEntry COMMANDS[] = {
     {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
     {"BLOCKDELETE", "menghapus blok", commandBlockDelete},
     {"CHECK", "mengubah status checklist menjadi TODO atau DONE", commandCheck},
+    {"LINK", "menautkan halaman sumber ke halaman tujuan", commandLink},
+    {"UNLINK", "menghapus link berarah antarahalaman", commandUnlink},
+    {"LINKS", "melihat halaman yang dirujuk", commandLinks},
+    {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };
