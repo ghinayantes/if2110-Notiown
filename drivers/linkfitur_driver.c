@@ -1,10 +1,26 @@
 #include "fitur/header/linkfitur.h"
 #include "fitur/header/sysInit.h"
+#include "fitur/header/blockfitur.h"
 
 #include <stdio.h>
 
 static int lulus = 0;
 static int gagal = 0;
+
+/* Opsional: uji kegagalan alokasi dengan -DTEST_LINK_ALLOC -Wl,--wrap=malloc.
+   Pembungkus ini hanya dipakai driver, bukan aplikasi. */
+#ifdef TEST_LINK_ALLOC
+static boolean failNextMalloc = false;
+void *__real_malloc(size_t size);
+
+void *__wrap_malloc(size_t size) {
+    if (failNextMalloc) {
+        failNextMalloc = false;
+        return NULL;
+    }
+    return __real_malloc(size);
+}
+#endif
 
 static void cek(const char *nama, int kondisi) {
     if (kondisi) {
@@ -176,10 +192,128 @@ static void testHapus(void) {
     workspaceDestroy(&workspace);
 }
 
+static void testKosong(void) {
+    Workspace workspace;
+
+    puts("== Jurnal kosong ==");
+    if (!workspaceInit(&workspace)) {
+        cek("inisialisasi jurnal kosong", false);
+        workspaceDestroy(&workspace);
+        return;
+    }
+    cek("LINK pada jurnal kosong ditolak", tambah(&workspace, 1, 2) == LINK_SOURCE_NOT_FOUND);
+    cek("UNLINK pada jurnal kosong ditolak", hapus(&workspace, 1, 2) == LINK_SOURCE_NOT_FOUND);
+    cek("P0 bukan halaman link", tambah(&workspace, 0, 0) == LINK_SOURCE_NOT_FOUND);
+    cek("tidak membuat vertex atau menandai dirty", isGraphEmpty(workspace.links) && !workspace.dirty);
+    cek("counter awal tetap", getNextPage(&workspace.counter) == 1
+        && getNextBlock(&workspace.counter) == 1 && getNextTag(&workspace.counter) == 1);
+    workspaceDestroy(&workspace);
+}
+
+/* Contoh spesifikasi serta hubungan link yang berbeda dari hubungan parent. */
+static void testHasilLoad(void) {
+    Workspace workspace;
+    const Page *page1, *page2, *page3;
+    const Block *block;
+    const int tujuan[] = {2};
+    const int sumber[] = {1};
+    int i;
+
+    puts("== F06: data hasil load dan data selain link ==");
+    if (!workspaceInit(&workspace)) {
+        cek("inisialisasi untuk load", false);
+        workspaceDestroy(&workspace);
+        return;
+    }
+    if (!loadWorkspaceFromFolder("sample-data/jurnal", &workspace)) {
+        cek("memuat sample jurnal", false);
+        workspaceDestroy(&workspace);
+        return;
+    }
+    cek("hasil load bersih", !workspace.dirty);
+    cek("dua link sample tersedia", jumlahLink(&workspace) == 2
+        && hasEdge(workspace.links, 2, 3) && hasEdge(workspace.links, 3, 1));
+    cek("LINKS sample P1 kosong", urutanLinks(&workspace, 1, NULL, 0));
+    cek("tambah P1 -> P2 sesuai contoh F06", tambah(&workspace, 1, 2) == LINK_OK);
+    cek("LINKS P1 menunjuk P2", urutanLinks(&workspace, 1, tujuan, 1));
+    cek("BACKLINKS P2 berasal dari P1", urutanBacklinks(&workspace, 2, sumber, 1));
+    cek("siklus P1 -> P2 -> P3 -> P1 diperbolehkan", jumlahLink(&workspace) == 3);
+    cek("hapus link sample P2 -> P3", hapus(&workspace, 2, 3) == LINK_OK);
+    cek("LINKS P2 menjadi kosong", urutanLinks(&workspace, 2, NULL, 0));
+    cek("BACKLINKS P3 menjadi kosong", urutanBacklinks(&workspace, 3, NULL, 0));
+    cek("link lain tidak terhapus", hasEdge(workspace.links, 1, 2)
+        && hasEdge(workspace.links, 3, 1) && jumlahLink(&workspace) == 2);
+    page1 = findNode(workspace.pages, 1)->page;
+    page2 = findNode(workspace.pages, 2)->page;
+    page3 = findNode(workspace.pages, 3)->page;
+    cek("parent P1/P2 tetap P0 dan parent P3 tetap P1", getParentId(page1).angka == 0
+        && getParentId(page2).angka == 0 && getParentId(page3).angka == 1);
+    cek("judul halaman tidak berubah", strequal(getPageTitle(page1), "Jurnal Anomali")
+        && strequal(getPageTitle(page2), "Rencana Mebel")
+        && strequal(getPageTitle(page3), "Portal Kampus"));
+    cek("blok TEXT tidak berubah", (block = findBlockById(&workspace, createID('B', 1))) != NULL
+        && !isCheckBlock(block) && strequal(getBlockText(block), "Portal ditemukan.")
+        && getBlockPosition(&workspace, createID('B', 1)) == 1);
+    cek("checklist DONE tetap", (block = findBlockById(&workspace, createID('B', 2))) != NULL
+        && isCheckBlock(block) && isBlockChecked(block)
+        && strequal(getBlockText(block), "Periksa koordinat")
+        && getBlockPosition(&workspace, createID('B', 2)) == 1);
+    cek("checklist TODO tetap", (block = findBlockById(&workspace, createID('B', 3))) != NULL
+        && isCheckBlock(block) && !isBlockChecked(block)
+        && strequal(getBlockText(block), "Bawa senter")
+        && getBlockPosition(&workspace, createID('B', 3)) == 2);
+    cek("tag dan relasinya tidak berubah", tagCount(&workspace.tags) == 2
+        && countPagesOfTag(&workspace.tags, createID('T', 1)) == 2
+        && countPagesOfTag(&workspace.tags, createID('T', 2)) == 1
+        && hasRelation(&workspace.tags.relations, createID('P', 1), createID('T', 1))
+        && hasRelation(&workspace.tags.relations, createID('P', 3), createID('T', 1))
+        && hasRelation(&workspace.tags.relations, createID('P', 2), createID('T', 2)));
+    cek("seluruh counter sample tidak berubah", getNextPage(&workspace.counter) == 4
+        && getNextBlock(&workspace.counter) == 4 && getNextTag(&workspace.counter) == 3);
+    workspace.dirty = false;
+    cek("duplikat hasil load ditolak", tambah(&workspace, 3, 1) == LINK_EXISTS);
+    cek("UNLINK berulang ditolak", hapus(&workspace, 2, 3) == LINK_NOT_FOUND);
+    cek("penolakan setelah load tidak mengubah dirty", !workspace.dirty);
+    for (i = 0; i < 1000; i++) {
+        if (tambah(&workspace, 2, 3) != LINK_OK || hapus(&workspace, 2, 3) != LINK_OK) break;
+    }
+    cek("1000 siklus LINK/UNLINK tetap konsisten", i == 1000 && jumlahLink(&workspace) == 2);
+    workspaceDestroy(&workspace);
+}
+
+#ifdef TEST_LINK_ALLOC
+static void testAlokasiGagal(void) {
+    Workspace workspace;
+
+    puts("== LINK: kegagalan alokasi ==");
+    if (!setupWorkspace(&workspace)) return;
+    cek("siapkan link lain", tambah(&workspace, 1, 3) == LINK_OK);
+    workspace.dirty = false;
+    failNextMalloc = true;
+    cek("alokasi edge gagal dilaporkan", tambah(&workspace, 1, 2) == LINK_ALLOC_FAILED);
+    cek("gagal alokasi tidak mengubah graph", !hasEdge(workspace.links, 1, 2)
+        && hasEdge(workspace.links, 1, 3) && jumlahLink(&workspace) == 1);
+    cek("gagal alokasi tidak mengubah dirty/counter", !workspace.dirty
+        && getNextPage(&workspace.counter) == 11 && getNextBlock(&workspace.counter) == 1
+        && getNextTag(&workspace.counter) == 1);
+    cek("LINK dapat dicoba kembali", tambah(&workspace, 1, 2) == LINK_OK);
+    workspace.dirty = false;
+    failNextMalloc = true;
+    cek("duplikat ditolak sebelum alokasi", tambah(&workspace, 1, 2) == LINK_EXISTS && failNextMalloc);
+    failNextMalloc = false;
+    workspaceDestroy(&workspace);
+}
+#endif
+
 int main(void) {
     testTambah();
     testTolak();
     testHapus();
+    testKosong();
+    testHasilLoad();
+#ifdef TEST_LINK_ALLOC
+    testAlokasiGagal();
+#endif
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
 }
