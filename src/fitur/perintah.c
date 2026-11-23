@@ -3,6 +3,7 @@
 #include "fitur/header/tagcommand.h"
 #include "fitur/header/page_cmd.h"
 #include "fitur/header/blockcommand.h"
+#include "fitur/header/pagemovecommand.h"
 #include "fitur/header/linkcommand.h"
 #include "io/header/input.h"
 #include "fitur/header/hierarchycommand.h"
@@ -79,6 +80,8 @@ static const CommandEntry COMMANDS[] = {
     {"PATH", "menampilkan jalur menuju halaman", commandPath},
     {"PAGESTATS", "menampilkan statistik subtree halaman", commandPageStats},
     {"PAGEVIEW", "melihat halaman", commandPageView},
+    {"PAGEMOVE", "memindahkan halaman beserta subhalamannya", commandPageMove},
+    {"PAGEDELETE", "menghapus halaman beserta subhalaman dan bloknya", commandPageDelete},
     {"BLOCKADD", "menyisipkan blok TEXT atau CHECK", commandBlockAdd},
     {"BLOCKEDIT", "mengganti teks blok", commandBlockEdit},
     {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
