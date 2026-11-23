@@ -5,6 +5,7 @@
 #include "fitur/header/blockcommand.h"
 #include "fitur/header/linkcommand.h"
 #include "io/header/input.h"
+#include "fitur/header/hierarchycommand.h"
 #include "fitur/header/savecommand.h"
 
 #include <stdio.h>
@@ -74,6 +75,9 @@ static const CommandEntry COMMANDS[] = {
     {"HELP", "melihat daftar perintah", runHelp},
     {"PAGEADD", "membuat halaman", commandPageAdd},
     {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
+    {"TREE", "menampilkan hierarki halaman", commandTree},
+    {"PATH", "menampilkan jalur menuju halaman", commandPath},
+    {"PAGESTATS", "menampilkan statistik subtree halaman", commandPageStats},
     {"PAGEVIEW", "melihat halaman", commandPageView},
     {"BLOCKADD", "menyisipkan blok TEXT atau CHECK", commandBlockAdd},
     {"BLOCKEDIT", "mengganti teks blok", commandBlockEdit},
