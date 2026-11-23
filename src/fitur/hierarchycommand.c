@@ -54,7 +54,7 @@ boolean commandTree(Workspace *workspace) {
         return false;
     }
 
-    ctx.baseLevel = nodeLevel(workspace->pages, id.angka);
+    ctx.baseLevel = 0;
 
     preorderTree(workspace->pages, id.angka, printTreeNode, &ctx);
 
