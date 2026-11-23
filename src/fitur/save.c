@@ -2,7 +2,7 @@
 #include "adt/header/sederhana/idcounter.h"
 #include <sys/stat.h>
 #include <unistd.h>
-
+#include <errno.h>
 #define SAVE_PATH_SIZE 1024
 #define SAVE_FILE_COUNT 6
 
@@ -286,32 +286,47 @@ static void cleanupSaveFolder(const char *path, int createdCount) {
 
 boolean saveWorkspaceToFolder(const char *path, Workspace *workspace) {
     char filename[SAVE_PATH_SIZE];
+    struct stat info;
     FILE *file;
     int i;
     int createdCount = 0;
     boolean success;
+    boolean newFolder = false;
 
     if (path == NULL || workspace == NULL || path[0] == '\0') {
         return false;
     }
 
-    if (mkdir(path, 0700) != 0) {
-        return false;
+    if (mkdir(path, 0700) == 0) {
+        newFolder = true;
+    } else {
+        if (errno != EEXIST ||
+            stat(path, &info) != 0 ||
+            !S_ISDIR(info.st_mode)) {
+            return false;
+        }
     }
 
     for (i = 0; i < SAVE_FILE_COUNT; i++) {
         if (!buildSavePath(filename, path, SAVE_FILES[i])) {
-            cleanupSaveFolder(path, createdCount);
+            if (newFolder) {
+                cleanupSaveFolder(path, createdCount);
+            }
             return false;
         }
 
         file = fopen(filename, "w");
         if (file == NULL) {
-            cleanupSaveFolder(path, createdCount);
+            if (newFolder) {
+                cleanupSaveFolder(path, createdCount);
+            }
             return false;
         }
 
-        createdCount++;
+        if (newFolder) {
+            createdCount++;
+        }
+
         success = SAVE_WRITERS[i](file, workspace);
 
         if (fclose(file) != 0) {
@@ -319,7 +334,9 @@ boolean saveWorkspaceToFolder(const char *path, Workspace *workspace) {
         }
 
         if (!success) {
-            cleanupSaveFolder(path, createdCount);
+            if (newFolder) {
+                cleanupSaveFolder(path, createdCount);
+            }
             return false;
         }
     }

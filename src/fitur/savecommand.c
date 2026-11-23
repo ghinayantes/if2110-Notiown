@@ -40,14 +40,10 @@ boolean commandSave(Workspace *workspace) {
 
 boolean commandLoad(Workspace *workspace) {
     char path[MAX_CONFIG_PATH];
+    Workspace temp;
+    Workspace old;
 
     if (workspace == NULL) {
-        return false;
-    }
-
-    if (workspace->dirty &&
-        !promptConfirm("Ada perubahan yang belum disimpan. Tetap LOAD? (Y/N)")) {
-        printf("LOAD dibatalkan.\n");
         return false;
     }
 
@@ -55,13 +51,29 @@ boolean commandLoad(Workspace *workspace) {
         return false;
     }
 
-    if (!loadWorkspaceFromFolder(path, workspace)) {
-        printf("LOAD gagal. Konfigurasi tidak valid atau tidak dapat dibaca.\n");
+    if (!workspaceInit(&temp)) {
+        printf("LOAD gagal: memori tidak cukup.\n");
         return false;
     }
 
-    workspace->dirty = false;
-    printf("Jurnal berhasil dimuat dari %s.\n", path);
+    if (!loadWorkspaceFromFolder(path, &temp)) {
+        printf("LOAD gagal. Konfigurasi tidak valid atau tidak dapat dibaca.\n");
+        workspaceDestroy(&temp);
+        return false;
+    }
 
+    if (!promptConfirm("Ganti jurnal saat ini? (Y/N)")) {
+        printf("LOAD dibatalkan. Jurnal lama tetap digunakan.\n");
+        workspaceDestroy(&temp);
+        return false;
+    }
+
+    old = *workspace;
+    *workspace = temp;
+    workspace->dirty = false;
+
+    workspaceDestroy(&old);
+
+    printf("Jurnal berhasil dimuat dari %s.\n", path);
     return false;
 }

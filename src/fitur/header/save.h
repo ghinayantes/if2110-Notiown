@@ -36,11 +36,12 @@ boolean writeLinksCSV(FILE *file, const Workspace *workspace);
    Mengembalikan false jika penulisan gagal. */
 boolean writePageTagsCSV(FILE *file, const Workspace *workspace);
 
-/* Menyimpan Workspace ke enam CSV dalam folder tujuan baru.
-   Folder tujuan tidak boleh sudah ada.
-   Jika gagal, dilakukan upaya pembersihan file yang dibuat.
-   Mengembalikan true jika seluruh file berhasil ditutup.
-   Jika berhasil, dirty diubah menjadi false. */
+/* Menyimpan Workspace ke enam CSV dalam folder tujuan.
+   Jika folder belum tersedia, folder dibuat.
+   Jika folder sudah ada, enam CSV diperbarui.
+   Parent directory harus sudah tersedia.
+   Mengembalikan false jika penyimpanan gagal.
+   Dirty menjadi false hanya jika seluruh penulisan berhasil. */
 boolean saveWorkspaceToFolder(const char *path, Workspace *workspace);
 
 #endif
