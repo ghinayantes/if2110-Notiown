@@ -8,6 +8,7 @@
 #include "io/header/input.h"
 #include "fitur/header/hierarchycommand.h"
 #include "fitur/header/savecommand.h"
+#include "fitur/header/searchcommand.h"
 
 #include <stdio.h>
 
@@ -93,6 +94,8 @@ static const CommandEntry COMMANDS[] = {
     {"UNLINK", "menghapus link berarah antarahalaman", commandUnlink},
     {"LINKS", "melihat halaman yang dirujuk", commandLinks},
     {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
+    {"SEARCH", "mencari halaman dari sebagian judul", commandSearch},
+    {"PAGES", "menampilkan seluruh halaman terurut", commandPages},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };
