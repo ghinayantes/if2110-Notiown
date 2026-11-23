@@ -39,6 +39,18 @@ boolean isGraphEmpty(Graph graph);
    Mengembalikan vertex pertama, atau NULL jika graph kosong. */
 const GraphVertex *firstVertex(Graph graph);
 
+/* I.S. vertex NULL atau menunjuk vertex yang masih tersedia.
+   Mengembalikan vertex berikutnya, atau NULL pada akhir rangkaian/input NULL. */
+const GraphVertex *nextVertex(const GraphVertex *vertex);
+
+/* I.S. vertex menunjuk vertex yang masih tersedia.
+   Mengembalikan ID halaman vertex. */
+int vertexId(const GraphVertex *vertex);
+
+/* I.S. graph sudah diinisialisasi dan valid.
+   Mengembalikan vertex pertama, atau NULL jika graph kosong. */
+const GraphVertex *firstVertex(Graph graph);
+
 /* I.S. vertex NULL atau menunjuk vertex valid.
    Mengembalikan vertex berikutnya, atau NULL jika tidak ada. */
 const GraphVertex *nextVertex(const GraphVertex *vertex);
@@ -58,6 +70,11 @@ const GraphEdge *nextEdge(const GraphEdge *edge);
 /* I.S. edge tidak NULL dan menunjuk edge valid.
    Mengembalikan ID target edge. */
 int edgeTargetId(const GraphEdge *edge);
+
+/* I.S. graph sudah diinisialisasi dan valid.
+   Mengembalikan referensi vertex pageId, atau NULL jika tidak tersedia.
+   Graph tidak berubah. Referensi berlaku selama vertex belum dibebaskan. */
+GraphVertex *findVertex(Graph graph, int pageId);
 
 /* I.S. graph sudah diinisialisasi dan valid.
    Mengembalikan referensi vertex dengan pageId tersebut, atau NULL jika tidak ada.
