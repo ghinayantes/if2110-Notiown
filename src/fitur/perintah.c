@@ -4,7 +4,10 @@
 #include "fitur/header/page_cmd.h"
 #include "fitur/header/blockcommand.h"
 #include "fitur/header/pagemovecommand.h"
+#include "fitur/header/linkcommand.h"
 #include "io/header/input.h"
+#include "fitur/header/hierarchycommand.h"
+#include "fitur/header/savecommand.h"
 
 #include <stdio.h>
 
@@ -73,6 +76,9 @@ static const CommandEntry COMMANDS[] = {
     {"HELP", "melihat daftar perintah", runHelp},
     {"PAGEADD", "membuat halaman", commandPageAdd},
     {"PAGETITLE", "mengganti judul halaman", commandPageTitle},
+    {"TREE", "menampilkan hierarki halaman", commandTree},
+    {"PATH", "menampilkan jalur menuju halaman", commandPath},
+    {"PAGESTATS", "menampilkan statistik subtree halaman", commandPageStats},
     {"PAGEVIEW", "melihat halaman", commandPageView},
     {"PAGEMOVE", "memindahkan halaman beserta subhalamannya", commandPageMove},
     {"PAGEDELETE", "menghapus halaman beserta subhalaman dan bloknya", commandPageDelete},
@@ -81,6 +87,12 @@ static const CommandEntry COMMANDS[] = {
     {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
     {"BLOCKDELETE", "menghapus blok", commandBlockDelete},
     {"CHECK", "mengubah status checklist menjadi TODO atau DONE", commandCheck},
+    {"SAVE", "menyimpan jurnal ke folder", commandSave},
+    {"LOAD", "memuat jurnal dari folder", commandLoad},
+    {"LINK", "menautkan halaman sumber ke halaman tujuan", commandLink},
+    {"UNLINK", "menghapus link berarah antarahalaman", commandUnlink},
+    {"LINKS", "melihat halaman yang dirujuk", commandLinks},
+    {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
 };

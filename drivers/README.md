@@ -20,3 +20,15 @@ Makefile menghubungkan driver dengan modul `.c` di `src/`, **kecuali `src/main.c
 Subfolder didukung: `drivers/tree/traversal_driver.c` menghasilkan `bin/drivers/tree/traversal_driver`. Jika suatu driver membutuhkan himpunan modul yang berbeda, sesuaikan Makefile dengan dependensinya.
 
 Template tidak menyertakan implementasi ADT atau driver yang sudah selesai. Rancang pengujian berdasarkan kontrak ADT kelompok kalian.
+
+## Pengujian F06
+
+```sh
+make run-driver DRIVER=drivers/linkfitur_driver.c
+make
+python3 drivers/linkcommand_test.py
+```
+
+`linkfitur_driver.c` menguji logic C tanpa input interaktif.
+`linkcommand_test.py` adalah alat uji terminal, bukan bagian aplikasi C.
+Lihat [panduan F06](../doc/F06.md) untuk skenario manual dan uji kegagalan alokasi.
