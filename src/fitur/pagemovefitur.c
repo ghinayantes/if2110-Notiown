@@ -38,20 +38,28 @@ PageOpStatus movePage(Workspace *workspace, ID pageId, ID newParentId) {
 
 static void deletePageData(Workspace *workspace, int pageId) {
     ID id = createID('P', pageId);
-    const LinkedList *list = findBlocksByPage(workspace, id);
     PageBlocks **pbLink = &workspace->pageBlocks;
+    BlockEntry **blockLink = &workspace->blockStorage;
     PageEntry **pageLink = &workspace->pageStorage;
     PageBlocks *pb;
+    BlockEntry *block;
     PageEntry *entry;
 
-    while (list != NULL && list->first != NULL &&
-           deleteBlock(workspace, getBlockId(list->first->block)) == BLOCK_OK) {
-    }
     while (*pbLink != NULL && (*pbLink)->pageId != pageId) pbLink = &(*pbLink)->next;
     if (*pbLink != NULL) {
         pb = *pbLink;
         *pbLink = pb->next;
+        clearList(&pb->blocks);
         free(pb);
+    }
+    while (*blockLink != NULL) {
+        if (getBlockPageId(&(*blockLink)->data).angka == pageId) {
+            block = *blockLink;
+            *blockLink = block->next;
+            free(block);
+        } else {
+            blockLink = &(*blockLink)->next;
+        }
     }
 
     deleteVertex(&workspace->links, pageId);
