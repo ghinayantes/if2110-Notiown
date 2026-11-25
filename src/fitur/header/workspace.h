@@ -28,6 +28,18 @@ typedef struct PageBlocks {
     struct PageBlocks *next;
 } PageBlocks;
 
+/* Elemen Stack riwayat B04: menyimpan keadaan blok dan posisinya.
+   Dua stack dimiliki Workspace dan tidak disimpan ke CSV. */
+typedef struct BlockHistoryEntry {
+    Block block;
+    int position;
+    struct BlockHistoryEntry *next;
+} BlockHistoryEntry;
+
+typedef struct {
+    BlockHistoryEntry *top;
+} BlockHistoryStack;
+
 /* Menyimpan seluruh data jurnal NangorNotes.
    dirty bernilai true jika ada perubahan sejak jurnal dibuat, dimuat, atau disimpan. */
 typedef struct {
@@ -42,6 +54,8 @@ typedef struct {
     BlockEntry *blockStorage;
 
     PageBlocks *pageBlocks;
+    BlockHistoryStack undo;
+    BlockHistoryStack redo;
 } Workspace;
 
 

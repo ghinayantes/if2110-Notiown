@@ -14,7 +14,8 @@ typedef enum {
     BLOCK_NOT_CHECKLIST,
     BLOCK_COUNTER_FULL,
     BLOCK_ID_EXISTS,
-    BLOCK_ALLOC_FAILED
+    BLOCK_ALLOC_FAILED,
+    BLOCK_HISTORY_EMPTY
 } BlockStatus;
 
 /* I.S. workspace sudah diinisialisasi.
@@ -54,5 +55,16 @@ BlockStatus moveBlock(Workspace *workspace, ID blockId, int position);
    F.S. Node list dan storage blok dihapus, dirty true; counter tidak turun.
         ID invalid/tidak tersedia ditolak. Referensi blok terhapus tidak berlaku. */
 BlockStatus deleteBlock(Workspace *workspace, ID blockId);
+
+/* B04. I.S. workspace valid.
+   F.S. UNDO/REDO menukar keadaan blok dengan elemen teratas stack,
+        memindahkan elemen ke stack lawan, dan menandai dirty.
+        Jika riwayat kosong/gagal, data dan kedua stack tidak berubah. */
+BlockStatus undoBlock(Workspace *workspace);
+BlockStatus redoBlock(Workspace *workspace);
+
+/* Membebaskan kedua Stack riwayat. Data blok dan dirty tidak berubah.
+   Dipanggil saat perubahan lain berhasil atau Workspace dibuang. */
+void clearBlockHistory(Workspace *workspace);
 
 #endif
