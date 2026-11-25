@@ -3,6 +3,7 @@
 #include "fitur/header/tagcommand.h"
 #include "fitur/header/page_cmd.h"
 #include "fitur/header/blockcommand.h"
+#include "fitur/header/blockfitur.h"
 #include "fitur/header/pagemovecommand.h"
 #include "fitur/header/linkcommand.h"
 #include "io/header/input.h"
@@ -88,6 +89,8 @@ static const CommandEntry COMMANDS[] = {
     {"BLOCKMOVE", "memindahkan posisi blok pada halaman yang sama", commandBlockMove},
     {"BLOCKDELETE", "menghapus blok", commandBlockDelete},
     {"CHECK", "mengubah status checklist menjadi TODO atau DONE", commandCheck},
+    {"UNDO", "membatalkan perubahan BLOCKEDIT, BLOCKMOVE, atau CHECK terakhir", commandUndo},
+    {"REDO", "menerapkan kembali perubahan blok yang dibatalkan", commandRedo},
     {"SAVE", "menyimpan jurnal ke folder", commandSave},
     {"LOAD", "memuat jurnal dari folder", commandLoad},
     {"LINK", "menautkan halaman sumber ke halaman tujuan", commandLink},
@@ -139,7 +142,19 @@ CommandResult runCommand(Workspace *workspace, const char *name) {
             if (COMMANDS[i].handler == NULL) {
                 return commandQuit(workspace) ? CMD_QUIT : CMD_CONTINUE;
             }
-            if (COMMANDS[i].handler(workspace)) workspace->dirty = true;
+            if (COMMANDS[i].handler(workspace)) {
+                /* Command lain yang benar-benar mengubah data membatalkan riwayat.
+                   NEW/LOAD membuang riwayat lewat penggantian Workspace.
+                   SAVE dan command baca mengembalikan false, jadi tetap aman. */
+                if (COMMANDS[i].handler != commandBlockEdit &&
+                    COMMANDS[i].handler != commandBlockMove &&
+                    COMMANDS[i].handler != commandCheck &&
+                    COMMANDS[i].handler != commandUndo &&
+                    COMMANDS[i].handler != commandRedo) {
+                    clearBlockHistory(workspace);
+                }
+                workspace->dirty = true;
+            }
             return CMD_CONTINUE;
         }
     }

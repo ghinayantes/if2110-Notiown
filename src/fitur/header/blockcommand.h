@@ -11,5 +11,7 @@ boolean commandBlockEdit(Workspace *workspace);
 boolean commandBlockMove(Workspace *workspace);
 boolean commandBlockDelete(Workspace *workspace);
 boolean commandCheck(Workspace *workspace);
+boolean commandUndo(Workspace *workspace);
+boolean commandRedo(Workspace *workspace);
 
 #endif
