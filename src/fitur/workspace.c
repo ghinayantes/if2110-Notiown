@@ -1,4 +1,5 @@
 #include "fitur/header/workspace.h"
+#include "fitur/header/blockfitur.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -16,6 +17,8 @@ boolean workspaceInit(Workspace *workspace) {
     workspace->blockStorage = NULL;
     workspace->pages.root = NULL;
     workspace->pageBlocks = NULL;
+    workspace->undo.top = NULL;
+    workspace->redo.top = NULL;
 
     if (!createTree(&workspace->pages)) {
         return false;
@@ -33,6 +36,7 @@ void workspaceDestroy(Workspace *workspace) {
         return;
     }
 
+    clearBlockHistory(workspace);
     clearGraph(&workspace->links);
     clearTree(&workspace->pages);
     clearTagState(&workspace->tags);
