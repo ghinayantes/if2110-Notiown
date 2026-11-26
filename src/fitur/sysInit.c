@@ -227,6 +227,9 @@ boolean loadWorkspacePagesDetailed(
     LoadStatus result = LOAD_PAGES_ERROR;
 
     if (path == NULL || workspace == NULL) {
+        if (status != NULL) {
+            *status = LOAD_INVALID_ARGUMENT;
+        }
         return false;
     }
 
