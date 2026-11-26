@@ -10,6 +10,7 @@
 #include "fitur/header/hierarchycommand.h"
 #include "fitur/header/savecommand.h"
 #include "fitur/header/searchcommand.h"
+#include "fitur/header/keywordcommand.h"
 
 #include <stdio.h>
 
@@ -98,6 +99,7 @@ static const CommandEntry COMMANDS[] = {
     {"LINKS", "melihat halaman yang dirujuk", commandLinks},
     {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
     {"SEARCH", "mencari halaman dari sebagian judul", commandSearch},
+    {"KEYWORDS", "menampilkan kata yang paling sering muncul", commandKeyword},
     {"PAGES", "menampilkan seluruh halaman terurut", commandPages},
     {"NEW", "mengosongkan jurnal", runNew},
     {"QUIT", "keluar dari program", NULL},
