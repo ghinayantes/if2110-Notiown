@@ -1,0 +1,34 @@
+#ifndef ENCRYPTEDSTORAGE_H
+#define ENCRYPTEDSTORAGE_H
+
+#include <stddef.h>
+
+#include "boolean.h"
+#include "fitur/header/workspace.h"
+
+/* Menghasilkan CSV di RAM menggunakan writer F09.
+   index: 0=workspace, 1=pages, 2=blocks,
+          3=tags, 4=links, 5=page_tags.
+
+   Jika berhasil, *buffer harus dibebaskan oleh pemanggil
+   menggunakan free().
+*/
+boolean serializeCSVToMemory(
+    const Workspace *workspace,
+    int index,
+    char **buffer,
+    size_t *length
+);
+
+#include <stdint.h>
+
+/* Menyimpan enam CSV terenkripsi menggunakan kunci XTEA.
+   key berisi empat bilangan 32-bit.
+   Tidak mengubah Workspace. */
+boolean saveEncryptedWorkspace(
+    const char *folder,
+    const Workspace *workspace,
+    const uint32_t key[4]
+);
+
+#endif
