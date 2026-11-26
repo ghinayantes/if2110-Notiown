@@ -5,6 +5,20 @@
 
 #define MAX_CONFIG_PATH 512
 
+typedef enum {
+    LOAD_OK,
+    LOAD_INVALID_ARGUMENT,
+    LOAD_INCOMPLETE_CONFIG,
+    LOAD_MEMORY_ERROR,
+    LOAD_COUNTER_ERROR,
+    LOAD_PAGES_ERROR,
+    LOAD_TAGS_ERROR,
+    LOAD_BLOCKS_ERROR,
+    LOAD_LINKS_ERROR,
+    LOAD_PAGE_TAGS_ERROR,
+    LOAD_PAGE_RELATION_ERROR,
+} LoadStatus;
+
 /* Memeriksa keberadaan folder konfigurasi.
    I.S. path adalah string valid.
    F.S. Mengembalikan true jika path merupakan direktori. */
@@ -82,5 +96,20 @@ boolean loadWorkspaceFromFolder(
         Jika input berakhir sebelum berhasil, fungsi
         mengembalikan false dan Workspace lama tetap utuh. */
 boolean initializeNotes(Workspace *workspace);
+
+/* Memuat konfigurasi dengan informasi tahap kegagalan.
+   Jika gagal, Workspace lama tidak berubah.
+   status berisi LOAD_OK jika berhasil, atau kode kesalahan. */
+boolean loadWorkspaceFromFolderDetailed(
+    const char *path,
+    Workspace *workspace,
+    LoadStatus *status
+);
+
+boolean loadWorkspacePagesDetailed(
+    const char *path,
+    Workspace *workspace,
+    LoadStatus *status
+);
 
 #endif
