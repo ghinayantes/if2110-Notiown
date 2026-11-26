@@ -202,11 +202,19 @@ static boolean readPageField(CSVField *field,
 }
 
 boolean loadWorkspacePages(const char *path, Workspace *workspace) {
+    return loadWorkspacePagesDetailed(path, workspace, NULL);
+}
+
+boolean loadWorkspacePagesDetailed(
+    const char *path,
+    Workspace *workspace,
+    LoadStatus *status
+) {
     char fullPath[MAX_CONFIG_PATH];
     FILE *file;
     CSVField field;
     CSVField idField, parentField, titleField;
-    CSVStatus status;
+    CSVStatus csvstatus;
     PendingPage *pending = NULL;
     PendingPage *node;
     PendingPage **link;
@@ -216,8 +224,12 @@ boolean loadWorkspacePages(const char *path, Workspace *workspace) {
     int remaining = 0;
     int inserted;
     boolean valid = true;
+    LoadStatus result = LOAD_PAGES_ERROR;
 
     if (path == NULL || workspace == NULL) {
+        if (status != NULL) {
+            *status = LOAD_INVALID_ARGUMENT;
+        }
         return false;
     }
 
@@ -249,20 +261,20 @@ boolean loadWorkspacePages(const char *path, Workspace *workspace) {
     }
 
     while (valid && !EOP) {
-        status = READCSVFIELD(&idField);
-        if (status != CSV_COMMA) {
+        csvstatus = READCSVFIELD(&idField);
+        if (csvstatus != CSV_COMMA) {
             valid = false;
             break;
         }
 
-        status = READCSVFIELD(&parentField);
-        if (status != CSV_COMMA) {
+        csvstatus = READCSVFIELD(&parentField);
+        if (csvstatus != CSV_COMMA) {
             valid = false;
             break;
         }
 
-        status = READCSVFIELD(&titleField);
-        if ((status != CSV_EOL && status != CSV_EOF) || !titleField.quoted) {
+        csvstatus = READCSVFIELD(&titleField);
+        if ((csvstatus != CSV_EOL && csvstatus != CSV_EOF) || !titleField.quoted) {
             valid = false;
             break;
         }
@@ -315,11 +327,17 @@ boolean loadWorkspacePages(const char *path, Workspace *workspace) {
         }
 
         if (valid && inserted == 0 && remaining > 0) {
+            result = LOAD_PAGE_RELATION_ERROR;
             valid = false;
         }
     }
 
     clearPendingPages(pending);
+
+    if (status != NULL) {
+        *status = valid ? LOAD_OK : result;
+    }
+
     return valid;
 }
 
@@ -623,41 +641,68 @@ boolean loadWorkspaceFromFolder(
     const char *path,
     Workspace *workspace
 ) {
+    return loadWorkspaceFromFolderDetailed(path, workspace, NULL);
+}
+
+boolean loadWorkspaceFromFolderDetailed(
+    const char *path,
+    Workspace *workspace,
+    LoadStatus *status
+) {
     Workspace temp;
     Workspace old;
-    boolean valid;
+    LoadStatus result = LOAD_OK;
 
     if (path == NULL || workspace == NULL) {
-        return false;
+        result = LOAD_INVALID_ARGUMENT;
+        goto failed;
     }
 
     if (!isConfigComplete(path)) {
-        return false;
+        result = LOAD_INCOMPLETE_CONFIG;
+        goto failed;
     }
 
     if (!workspaceInit(&temp)) {
-        return false;
+        result = LOAD_MEMORY_ERROR;
+        goto failed;
     }
 
-    valid =
-        loadWorkspaceCounter(path, &temp) &&
-        loadWorkspacePages(path, &temp) &&
-        loadWorkspaceTags(path, &temp) &&
-        loadWorkspaceBlocks(path, &temp) &&
-        loadWorkspaceLinks(path, &temp) &&
-        loadWorkspacePageTags(path, &temp);
+    if (!loadWorkspaceCounter(path, &temp)) {
+        result = LOAD_COUNTER_ERROR;
+    } else if (!loadWorkspacePagesDetailed(path, &temp, &result)) {
+        //udah diisi
+    } else if (!loadWorkspaceTags(path, &temp)) {
+        result = LOAD_TAGS_ERROR;
+    } else if (!loadWorkspaceBlocks(path, &temp)) {
+        result = LOAD_BLOCKS_ERROR;
+    } else if (!loadWorkspaceLinks(path, &temp)) {
+        result = LOAD_LINKS_ERROR;
+    } else if (!loadWorkspacePageTags(path, &temp)) {
+        result = LOAD_PAGE_TAGS_ERROR;
+    }
 
-    if (!valid) {
+    if (result != LOAD_OK) {
         workspaceDestroy(&temp);
-        return false;
+        goto failed;
     }
 
     old = *workspace;
     *workspace = temp;
-
     workspaceDestroy(&old);
 
+    if (status != NULL) {
+        *status = LOAD_OK;
+    }
+
     return true;
+
+failed:
+    if (status != NULL) {
+        *status = result;
+    }
+
+    return false;
 }
 
 static void collectSummary(const Workspace *workspace, const char *folder,
