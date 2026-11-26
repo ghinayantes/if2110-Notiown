@@ -21,3 +21,47 @@ void xteaEncryptBlock(uint32_t data[2], const uint32_t key[4]) {
     data[0] = v0;
     data[1] = v1;
 }
+
+void xteaCTR(
+    const uint8_t *input,
+    uint8_t *output,
+    size_t length,
+    const uint32_t key[4],
+    uint64_t nonce
+) {
+    uint64_t counter = nonce;
+    uint32_t block[2];
+    uint8_t keystream[8];
+    size_t offset = 0;
+    size_t i;
+    size_t blockSize;
+
+    while (offset < length) {
+        block[0] = (uint32_t)(counter >> 32);
+        block[1] = (uint32_t)counter;
+
+        xteaEncryptBlock(block, key);
+
+        for (i = 0; i < 4; i++) {
+            keystream[i] =
+                (uint8_t)(block[0] >> (24 - 8 * i));
+
+            keystream[i + 4] =
+                (uint8_t)(block[1] >> (24 - 8 * i));
+        }
+
+        blockSize = length - offset;
+
+        if (blockSize > 8) {
+            blockSize = 8;
+        }
+
+        for (i = 0; i < blockSize; i++) {
+            output[offset + i] =
+                input[offset + i] ^ keystream[i];
+        }
+
+        offset += blockSize;
+        counter++;
+    }
+}
