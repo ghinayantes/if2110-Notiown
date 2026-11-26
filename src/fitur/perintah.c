@@ -11,6 +11,7 @@
 #include "fitur/header/savecommand.h"
 #include "fitur/header/searchcommand.h"
 #include "fitur/header/keywordcommand.h"
+#include "fitur/header/advancedsearchcommand.h"
 
 #include <stdio.h>
 
@@ -99,6 +100,8 @@ static const CommandEntry COMMANDS[] = {
     {"LINKS", "melihat halaman yang dirujuk", commandLinks},
     {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
     {"SEARCH", "mencari halaman dari sebagian judul", commandSearch},
+    {"SEARCH_PAGE", "mencari halaman berdasarkan prefix judul", commandSearchPage},
+    {"SEARCH_TAG", "mencari tag berdasarkan prefix nama", commandSearchTag},
     {"KEYWORDS", "menampilkan kata yang paling sering muncul", commandKeyword},
     {"PAGES", "menampilkan seluruh halaman terurut", commandPages},
     {"NEW", "mengosongkan jurnal", runNew},
