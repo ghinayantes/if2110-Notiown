@@ -158,3 +158,31 @@ boolean commandBlockDelete(Workspace *workspace) {
     printf("Blok B%d berhasil dihapus.\n", blockId.angka);
     return true;
 }
+
+boolean commandUndo(Workspace *workspace) {
+    BlockStatus status;
+
+    if (!inputMarked()) return false;
+    status = undoBlock(workspace);
+    if (status == BLOCK_HISTORY_EMPTY) {
+        puts("Riwayat undo kosong.");
+        return false;
+    }
+    if (!reportStatus(status)) return false;
+    puts("Perubahan blok terakhir berhasil dibatalkan.");
+    return true;
+}
+
+boolean commandRedo(Workspace *workspace) {
+    BlockStatus status;
+
+    if (!inputMarked()) return false;
+    status = redoBlock(workspace);
+    if (status == BLOCK_HISTORY_EMPTY) {
+        puts("Riwayat redo kosong.");
+        return false;
+    }
+    if (!reportStatus(status)) return false;
+    puts("Perubahan blok berhasil diterapkan kembali.");
+    return true;
+}

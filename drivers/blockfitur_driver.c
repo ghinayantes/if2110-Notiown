@@ -375,6 +375,86 @@ static void testLoadedBlock(void) {
     workspaceDestroy(&workspace);
 }
 
+/* B04: tiga jenis aksi, urutan LIFO, redo, serta pembatalan riwayat. */
+static void testUndoRedoBlock(void) {
+    Workspace workspace;
+    ID id;
+    ID b1 = createID('B', 1), b2 = createID('B', 2), b3 = createID('B', 3);
+    int awal[] = {1, 2};
+    int pindah[] = {2, 1};
+    BlockHistoryEntry *undoTop, *redoTop;
+
+    printf("== B04: UNDO/REDO perubahan blok ==\n");
+    if (!setupWorkspace(&workspace)) return;
+    cek("siapkan tiga blok untuk riwayat",
+        addBlock(&workspace, createID('P', 1), BLOCK_TEXT, 1, "Awal", &id) == BLOCK_OK
+        && addBlock(&workspace, createID('P', 1), BLOCK_CHECK, 2, "Tugas", &id) == BLOCK_OK
+        && addBlock(&workspace, createID('P', 2), BLOCK_TEXT, 1, "Lain", &id) == BLOCK_OK);
+    workspace.dirty = false;
+    cek("UNDO/REDO kosong tidak mengubah dirty", undoBlock(&workspace) == BLOCK_HISTORY_EMPTY
+        && redoBlock(&workspace) == BLOCK_HISTORY_EMPTY && !workspace.dirty);
+    cek("rekam EDIT, MOVE, CHECK, dan EDIT halaman lain",
+        editBlock(&workspace, b1, "Baru") == BLOCK_OK
+        && moveBlock(&workspace, b2, 1) == BLOCK_OK
+        && checkBlock(&workspace, b2, true) == BLOCK_OK
+        && editBlock(&workspace, b3, "Lain baru") == BLOCK_OK);
+    cek("UNDO terakhir lintas halaman", undoBlock(&workspace) == BLOCK_OK
+        && strequal(getBlockText(findBlockById(&workspace, b3)), "Lain"));
+    cek("UNDO CHECK mengembalikan TODO", undoBlock(&workspace) == BLOCK_OK
+        && !isBlockChecked(findBlockById(&workspace, b2)));
+    cek("UNDO MOVE mengembalikan urutan", undoBlock(&workspace) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, awal, 2));
+    cek("UNDO EDIT mengembalikan teks", undoBlock(&workspace) == BLOCK_OK
+        && strequal(getBlockText(findBlockById(&workspace, b1)), "Awal"));
+    cek("UNDO habis", undoBlock(&workspace) == BLOCK_HISTORY_EMPTY);
+    workspace.dirty = false;
+    cek("REDO EDIT mengubah teks dan dirty", redoBlock(&workspace) == BLOCK_OK
+        && strequal(getBlockText(findBlockById(&workspace, b1)), "Baru") && workspace.dirty);
+    cek("REDO MOVE mengubah urutan", redoBlock(&workspace) == BLOCK_OK
+        && urutanSesuai(&workspace, 1, pindah, 2));
+    cek("REDO CHECK mengembalikan DONE", redoBlock(&workspace) == BLOCK_OK
+        && isBlockChecked(findBlockById(&workspace, b2)));
+    cek("REDO EDIT halaman lain", redoBlock(&workspace) == BLOCK_OK
+        && strequal(getBlockText(findBlockById(&workspace, b3)), "Lain baru"));
+    cek("REDO habis", redoBlock(&workspace) == BLOCK_HISTORY_EMPTY);
+    cek("identitas, pemilik, tipe dan counter tetap", getNextBlock(&workspace.counter) == 4
+        && getBlockPageId(findBlockById(&workspace, b2)).angka == 1
+        && isCheckBlock(findBlockById(&workspace, b2))
+        && strequal(getBlockText(findBlockById(&workspace, b2)), "Tugas"));
+
+    undoBlock(&workspace);
+    undoTop = workspace.undo.top;
+    redoTop = workspace.redo.top;
+    workspace.dirty = false;
+    cek("aksi tanpa perubahan tidak menambah riwayat", editBlock(&workspace, b1, "Baru") == BLOCK_OK
+        && moveBlock(&workspace, b2, 1) == BLOCK_OK && checkBlock(&workspace, b2, true) == BLOCK_OK
+        && workspace.undo.top == undoTop && workspace.redo.top == redoTop && !workspace.dirty);
+    cek("input invalid tidak menghapus riwayat", editBlock(&workspace, b1, "") == BLOCK_TEXT_INVALID
+        && moveBlock(&workspace, b2, 99) == BLOCK_POSITION_INVALID
+        && checkBlock(&workspace, b1, true) == BLOCK_NOT_CHECKLIST
+        && workspace.undo.top == undoTop && workspace.redo.top == redoTop && !workspace.dirty);
+    cek("perubahan baru mengosongkan redo", editBlock(&workspace, b1, "Cabang baru") == BLOCK_OK
+        && redoBlock(&workspace) == BLOCK_HISTORY_EMPTY);
+    cek("cabang baru masih dapat di-UNDO", undoBlock(&workspace) == BLOCK_OK
+        && strequal(getBlockText(findBlockById(&workspace, b1)), "Baru"));
+    cek("BLOCKADD gagal tidak menghapus riwayat", addBlock(&workspace, createID('P', 99),
+        BLOCK_TEXT, 1, "Gagal", &id) == BLOCK_PAGE_NOT_FOUND
+        && workspace.undo.top != NULL && workspace.redo.top != NULL);
+    cek("BLOCKADD berhasil membersihkan kedua stack", addBlock(&workspace, createID('P', 1),
+        BLOCK_TEXT, 3, "Tambahan", &id) == BLOCK_OK
+        && workspace.undo.top == NULL && workspace.redo.top == NULL);
+    editBlock(&workspace, b1, "Akhir");
+    cek("BLOCKDELETE gagal mempertahankan riwayat", deleteBlock(&workspace, createID('B', 99))
+        == BLOCK_NOT_FOUND && workspace.undo.top != NULL);
+    cek("BLOCKDELETE berhasil membersihkan riwayat", deleteBlock(&workspace, b2) == BLOCK_OK
+        && undoBlock(&workspace) == BLOCK_HISTORY_EMPTY
+        && redoBlock(&workspace) == BLOCK_HISTORY_EMPTY);
+    editBlock(&workspace, b1, "Selesai");
+    workspaceDestroy(&workspace);
+    cek("penghancuran Workspace membebaskan kedua stack",
+        workspace.undo.top == NULL && workspace.redo.top == NULL);
+}
+
 int main(void) {
     testAddBlock();
     testAddBlockTolak();
@@ -384,6 +464,7 @@ int main(void) {
     testMoveBlock();
     testDeleteBlock();
     testLoadedBlock();
+    testUndoRedoBlock();
     printf("\nHasil: %d lulus, %d gagal\n", lulus, gagal);
     return gagal == 0 ? 0 : 1;
 }
