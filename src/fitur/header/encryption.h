@@ -14,7 +14,7 @@ void xteaEncryptBlock(uint32_t data[2], const uint32_t key[4]);
    input dan output boleh menunjuk buffer yang sama.
    nonce harus unik untuk setiap enkripsi dengan kunci yang sama.
    Fungsi ini belum menyediakan autentikasi data. */
-void xteaCTR(
+int xteaCTR(
     const uint8_t *input,
     uint8_t *output,
     size_t length,
