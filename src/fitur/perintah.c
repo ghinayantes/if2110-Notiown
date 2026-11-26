@@ -10,6 +10,7 @@
 #include "fitur/header/hierarchycommand.h"
 #include "fitur/header/savecommand.h"
 #include "fitur/header/searchcommand.h"
+#include "fitur/header/linkpathcommand.h"
 #include "fitur/header/keywordcommand.h"
 #include "fitur/header/advancedsearchcommand.h"
 
@@ -99,6 +100,7 @@ static const CommandEntry COMMANDS[] = {
     {"UNLINK", "menghapus link berarah antarahalaman", commandUnlink},
     {"LINKS", "melihat halaman yang dirujuk", commandLinks},
     {"BACKLINKS", "melihat halaman yang merujuk", commandBacklinks},
+    {"LINKPATH", "mencari jalur link terpendek antarhalaman", commandLinkPath},
     {"SEARCH", "mencari halaman dari sebagian judul", commandSearch},
     {"SEARCH_PAGE", "mencari halaman berdasarkan prefix judul", commandSearchPage},
     {"SEARCH_TAG", "mencari tag berdasarkan prefix nama", commandSearchTag},
