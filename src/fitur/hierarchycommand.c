@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "adt/header/mesin/mesinkarakter.h"
 #include "adt/header/sederhana/page.h"
 #include "adt/header/sederhana/string.h"
 #include "io/header/input.h"
@@ -10,8 +11,9 @@ static boolean readHierarchyPageId(ID *id) {
     char buf[MAX_LEN + 1];
 
     if (!promptWord("Masukkan ID halaman:", buf) ||
+        currentChar != MARK ||
         !parseIDPrefix(buf, 'P', id)) {
-        printf("ID halaman tidak valid.\n");
+        printf("ID halaman tidak valid (contoh: P1) dan harus diakhiri ';'.\n");
         return false;
     }
 
