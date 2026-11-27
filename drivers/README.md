@@ -25,10 +25,7 @@ Template tidak menyertakan implementasi ADT atau driver yang sudah selesai. Ranc
 
 ```sh
 make run-driver DRIVER=drivers/linkfitur_driver.c
-make
-python3 drivers/linkcommand_test.py
 ```
 
 `linkfitur_driver.c` menguji logic C tanpa input interaktif.
-`linkcommand_test.py` adalah alat uji terminal, bukan bagian aplikasi C.
 Lihat [panduan F06](../doc/F06.md) untuk skenario manual dan uji kegagalan alokasi.
