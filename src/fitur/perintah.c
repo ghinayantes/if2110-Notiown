@@ -12,6 +12,7 @@
 #include "fitur/header/searchcommand.h"
 #include "fitur/header/keywordcommand.h"
 #include "fitur/header/advancedsearchcommand.h"
+#include "fitur/header/encryptedcommand.h"
 
 #include <stdio.h>
 
@@ -95,6 +96,8 @@ static const CommandEntry COMMANDS[] = {
     {"REDO", "menerapkan kembali perubahan blok yang dibatalkan", commandRedo},
     {"SAVE", "menyimpan jurnal ke folder", commandSave},
     {"LOAD", "memuat jurnal dari folder", commandLoad},
+    {"SAVE_ENCRYPTED", "menyimpan jurnal terenkripsi", commandSaveEncrypted},
+    {"LOAD_ENCRYPTED", "memuat jurnal terenkripsi", commandLoadEncrypted},
     {"LINK", "menautkan halaman sumber ke halaman tujuan", commandLink},
     {"UNLINK", "menghapus link berarah antarahalaman", commandUnlink},
     {"LINKS", "melihat halaman yang dirujuk", commandLinks},
