@@ -104,8 +104,11 @@ boolean readConfigPath(char *path) {
     return true;
 }
 
-boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
-    char fullPath[MAX_CONFIG_PATH];
+
+boolean loadWorkspaceCounterStream(
+    FILE *file,
+    Workspace *workspace
+) {
     const char *headers[4] = {
         "schema_version",
         "next_page_id",
@@ -113,28 +116,14 @@ boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
         "next_tag_id"
     };
 
-    FILE *file;
     CSVField field;
     CSVStatus status;
     int values[4];
     int i;
-    int length;
     IDCounter tempCounter;
     boolean valid = true;
 
-    if (path == NULL || workspace == NULL) {
-        return false;
-    }
-
-    length = snprintf(fullPath, sizeof(fullPath),
-                      "%s/workspace.csv", path);
-
-    if (length < 0 || length >= (int)sizeof(fullPath)) {
-        return false;
-    }
-
-    file = fopen(fullPath, "r");
-    if (file == NULL) {
+    if (file == NULL || workspace == NULL) {
         return false;
     }
 
@@ -143,7 +132,10 @@ boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
     for (i = 0; i < 4 && valid; i++) {
         status = READCSVFIELD(&field);
 
-        if (!strequal(field.contents, headers[i]) || (i < 3 && status != CSV_COMMA) || (i == 3 && status != CSV_EOL && status != CSV_EOF)) {
+        if (!strequal(field.contents, headers[i]) ||
+            (i < 3 && status != CSV_COMMA) ||
+            (i == 3 && status != CSV_EOL &&
+             status != CSV_EOF)) {
             valid = false;
         }
     }
@@ -151,7 +143,10 @@ boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
     for (i = 0; i < 4 && valid; i++) {
         status = READCSVFIELD(&field);
 
-        if ((i < 3 && status != CSV_COMMA) || (i == 3 && status != CSV_EOL && status != CSV_EOF) || !strtoint(field.contents, &values[i])) {
+        if ((i < 3 && status != CSV_COMMA) ||
+            (i == 3 && status != CSV_EOL &&
+             status != CSV_EOF) ||
+            !strtoint(field.contents, &values[i])) {
             valid = false;
         }
     }
@@ -161,12 +156,12 @@ boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
     }
 
     if (valid) {
-        valid = createCounter(values[0], values[1],
-                              values[2], values[3],
-                              &tempCounter);
+        valid = createCounter(
+            values[0], values[1],
+            values[2], values[3],
+            &tempCounter
+        );
     }
-
-    fclose(file);
 
     if (!valid) {
         return false;
@@ -175,6 +170,47 @@ boolean loadWorkspaceCounter(const char *path, Workspace *workspace) {
     workspace->counter = tempCounter;
     return true;
 }
+
+boolean loadWorkspaceCounter(
+    const char *path,
+    Workspace *workspace
+) {
+    char fullPath[MAX_CONFIG_PATH];
+    FILE *file;
+    int length;
+    boolean valid;
+
+    if (path == NULL || workspace == NULL) {
+        return false;
+    }
+
+    length = snprintf(
+        fullPath, sizeof(fullPath),
+        "%s/workspace.csv", path
+    );
+
+    if (length < 0 ||
+        length >= (int)sizeof(fullPath)) {
+        return false;
+    }
+
+    file = fopen(fullPath, "r");
+
+    if (file == NULL) {
+        return false;
+    }
+
+    valid = loadWorkspaceCounterStream(
+        file, workspace
+    );
+
+    if (fclose(file) != 0) {
+        valid = false;
+    }
+
+    return valid;
+}
+
 
 typedef struct PendingPage {
     Page page;
@@ -205,13 +241,11 @@ boolean loadWorkspacePages(const char *path, Workspace *workspace) {
     return loadWorkspacePagesDetailed(path, workspace, NULL);
 }
 
-boolean loadWorkspacePagesDetailed(
-    const char *path,
+boolean loadWorkspacePagesStream(
+    FILE *file,
     Workspace *workspace,
     LoadStatus *status
 ) {
-    char fullPath[MAX_CONFIG_PATH];
-    FILE *file;
     CSVField field;
     CSVField idField, parentField, titleField;
     CSVStatus csvstatus;
@@ -220,28 +254,15 @@ boolean loadWorkspacePagesDetailed(
     PendingPage **link;
     ID pageId, parentId;
     Page page;
-    int length;
     int remaining = 0;
     int inserted;
     boolean valid = true;
     LoadStatus result = LOAD_PAGES_ERROR;
 
-    if (path == NULL || workspace == NULL) {
+    if (file == NULL || workspace == NULL) {
         if (status != NULL) {
             *status = LOAD_INVALID_ARGUMENT;
         }
-        return false;
-    }
-
-    length = snprintf(fullPath, sizeof(fullPath),
-                      "%s/pages.csv", path);
-
-    if (length < 0 || length >= (int)sizeof(fullPath)) {
-        return false;
-    }
-
-    file = fopen(fullPath, "r");
-    if (file == NULL) {
         return false;
     }
 
@@ -300,8 +321,6 @@ boolean loadWorkspacePagesDetailed(
         remaining++;
     }
 
-    fclose(file);
-
     while (valid && remaining > 0) {
         inserted = 0;
         link = &pending;
@@ -341,33 +360,29 @@ boolean loadWorkspacePagesDetailed(
     return valid;
 }
 
-typedef boolean (*CSVRecordHandler)(CSVField fields[],
-                                    void *context);
-
-static boolean readCSVRecords(
+boolean loadWorkspacePagesDetailed(
     const char *path,
-    const char *filename,
-    const char *headers[],
-    int columnCount,
-    CSVRecordHandler handler,
-    void *context
+    Workspace *workspace,
+    LoadStatus *status
 ) {
     char fullPath[MAX_CONFIG_PATH];
-    CSVField fields[6];
-    CSVStatus status;
     FILE *file;
     int length;
-    int i;
-    boolean valid = true;
+    boolean valid;
 
-    if (path == NULL || filename == NULL ||
-        headers == NULL || handler == NULL ||
-        columnCount < 1 || columnCount > 6) {
+    if (path == NULL || workspace == NULL) {
+        if (status != NULL) {
+            *status = LOAD_INVALID_ARGUMENT;
+        }
         return false;
     }
 
-    length = snprintf(fullPath, sizeof(fullPath),
-                      "%s/%s", path, filename);
+    length = snprintf(
+        fullPath,
+        sizeof(fullPath),
+        "%s/pages.csv",
+        path
+    );
 
     if (length < 0 || length >= (int)sizeof(fullPath)) {
         return false;
@@ -375,6 +390,42 @@ static boolean readCSVRecords(
 
     file = fopen(fullPath, "r");
     if (file == NULL) {
+        return false;
+    }
+
+    valid = loadWorkspacePagesStream(
+        file, workspace, status
+    );
+
+    if (fclose(file) != 0) {
+        valid = false;
+        if (status != NULL) {
+            *status = LOAD_PAGES_ERROR;
+        }
+    }
+
+    return valid;
+}
+
+typedef boolean (*CSVRecordHandler)(CSVField fields[],
+                                    void *context);
+
+
+static boolean readCSVRecordsStream(
+    FILE *file,
+    const char *headers[],
+    int columnCount,
+    CSVRecordHandler handler,
+    void *context
+) {
+    CSVField fields[6];
+    CSVStatus status;
+    int i;
+    boolean valid = true;
+
+    if (file == NULL || headers == NULL ||
+        handler == NULL ||
+        columnCount < 1 || columnCount > 6) {
         return false;
     }
 
@@ -410,9 +461,51 @@ static boolean readCSVRecords(
         }
     }
 
-    fclose(file);
     return valid;
 }
+
+static boolean readCSVRecords(
+    const char *path,
+    const char *filename,
+    const char *headers[],
+    int columnCount,
+    CSVRecordHandler handler,
+    void *context
+) {
+    char fullPath[MAX_CONFIG_PATH];
+    FILE *file;
+    int length;
+    boolean valid;
+
+    if (path == NULL || filename == NULL ||
+        headers == NULL || handler == NULL ||
+        columnCount < 1 || columnCount > 6) {
+        return false;
+    }
+
+    length = snprintf(fullPath, sizeof(fullPath),
+                      "%s/%s", path, filename);
+
+    if (length < 0 || length >= (int)sizeof(fullPath)) {
+        return false;
+    }
+
+    file = fopen(fullPath, "r");
+    if (file == NULL) {
+        return false;
+    }
+
+    valid = readCSVRecordsStream(
+        file, headers, columnCount, handler, context
+    );
+
+    if (fclose(file) != 0) {
+        valid = false;
+    }
+
+    return valid;
+}
+
 
 static boolean processTag(CSVField fields[], void *context) {
     Workspace *workspace = (Workspace *)context;
@@ -616,6 +709,110 @@ boolean loadWorkspaceBlocks(
                 if (!workspaceAddBlock(workspace,
                                        node->block,
                                        node->position)) {
+                    valid = false;
+                    break;
+                }
+
+                *link = node->next;
+                free(node);
+                inserted++;
+            } else {
+                link = &node->next;
+            }
+        }
+
+        if (inserted == 0 && ctx.pending != NULL) {
+            valid = false;
+        }
+    }
+
+    clearPendingBlocks(ctx.pending);
+    return valid;
+}
+
+boolean loadWorkspaceTagsStream(FILE *file, Workspace *workspace) {
+    const char *headers[] = {"tag_id", "name"};
+
+    if (file == NULL || workspace == NULL) {
+        return false;
+    }
+
+    return readCSVRecordsStream(
+        file, headers, 2, processTag, workspace
+    );
+}
+
+boolean loadWorkspaceLinksStream(FILE *file, Workspace *workspace) {
+    const char *headers[] = {"source_id", "target_id"};
+
+    if (file == NULL || workspace == NULL) {
+        return false;
+    }
+
+    return readCSVRecordsStream(
+        file, headers, 2, processLink, workspace
+    );
+}
+
+boolean loadWorkspacePageTagsStream(FILE *file, Workspace *workspace) {
+    const char *headers[] = {"page_id", "tag_id"};
+
+    if (file == NULL || workspace == NULL) {
+        return false;
+    }
+
+    return readCSVRecordsStream(
+        file, headers, 2, processPageTag, workspace
+    );
+}
+
+boolean loadWorkspaceBlocksStream(FILE *file, Workspace *workspace) {
+    const char *headers[] = {
+        "block_id", "page_id", "position",
+        "type", "text", "checked"
+    };
+
+    BlockLoadContext ctx;
+    PendingBlock **link;
+    PendingBlock *node;
+    PageBlocks *pageBlocks;
+    int inserted;
+    boolean valid;
+
+    if (file == NULL || workspace == NULL) {
+        return false;
+    }
+
+    ctx.workspace = workspace;
+    ctx.pending = NULL;
+
+    valid = readCSVRecordsStream(
+        file, headers, 6, processBlock, &ctx
+    );
+
+    while (valid && ctx.pending != NULL) {
+        inserted = 0;
+        link = &ctx.pending;
+
+        while (*link != NULL) {
+            node = *link;
+
+            pageBlocks = workspace->pageBlocks;
+            while (pageBlocks != NULL &&
+                   pageBlocks->pageId != node->block.pageId.angka) {
+                pageBlocks = pageBlocks->next;
+            }
+
+            if (pageBlocks == NULL) {
+                valid = false;
+                break;
+            }
+
+            if (node->position ==
+                listLength(pageBlocks->blocks) + 1) {
+
+                if (!workspaceAddBlock(
+                        workspace, node->block, node->position)) {
                     valid = false;
                     break;
                 }

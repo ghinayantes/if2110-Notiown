@@ -2,6 +2,7 @@
 #define SYSINIT_H
 #include "fitur/header/workspace.h"
 #include "boolean.h"
+#include <stdio.h>
 
 #define MAX_CONFIG_PATH 512
 
@@ -111,5 +112,18 @@ boolean loadWorkspacePagesDetailed(
     Workspace *workspace,
     LoadStatus *status
 );
+
+boolean loadWorkspaceCounterStream(FILE *file, Workspace *workspace);
+
+boolean loadWorkspacePagesStream(
+    FILE *file,
+    Workspace *workspace,
+    LoadStatus *status
+);
+
+boolean loadWorkspaceTagsStream(FILE *file, Workspace *workspace);
+boolean loadWorkspaceLinksStream(FILE *file, Workspace *workspace);
+boolean loadWorkspacePageTagsStream(FILE *file, Workspace *workspace);
+boolean loadWorkspaceBlocksStream(FILE *file, Workspace *workspace);
 
 #endif
