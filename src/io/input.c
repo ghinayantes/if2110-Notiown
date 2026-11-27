@@ -12,6 +12,7 @@ InputStatus readWord(char *buf) {
     ADVKATA();
     if (!EndWord) status = INPUT_INVALID;
     while (!EndWord) ADVKATA();
+    if (currentChar != MARK) status = INPUT_INVALID;
     return status;
 }
 
@@ -37,7 +38,7 @@ boolean promptText(const char *prompt, char *buf) {
     }
     while (len > 0 && isBlankChar(buf[len - 1])) len--;
     buf[len] = '\0';
-    return len > 0 && !overflow;
+    return len > 0 && !overflow && currentChar == MARK;
 }
 
 boolean promptConfirm(const char *question) {
