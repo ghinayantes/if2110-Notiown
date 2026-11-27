@@ -17,6 +17,25 @@ Jurnal catatan terminal untuk menyusun halaman bertingkat, menulis blok teks dan
 
 NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi dari aplikasi Notion untuk membuat dan mengelola catatan secara terstruktur. Pengguna dapat menyusun halaman dalam hierarki, mengisi halaman dengan blok teks dan checklist, memberi tag, serta menghubungkan halaman melalui link berarah. Aplikasi menyediakan pencarian judul dan tag, penelusuran jalur halaman maupun link, statistik halaman, analisis kata, dan riwayat undo/redo untuk perubahan blok. Jurnal dapat disimpan dan dimuat dalam format CSV, termasuk melalui fitur penyimpanan terenkripsi. Proyek ini dikembangkan dalam C untuk memenuhi Tugas Besar IF2110 Algoritma dan Pemrograman 2 tahun ajaran 2026/2027, dengan ADT yang dibangun untuk mengelola hierarki, relasi, dan urutan data jurnal.
 
+### Anggota kelompok
+
+| Anggota | NIM | 
+| --- | --- | 
+| Rafel Dzinun Muhammad |13525062 |
+| Bryan Pamungkas Prahara | 13525092 |
+| Ghina Emelia Yantes | 13525119 |
+| Mochamad Fachri Alfaridzi | 13525128 | 
+
+### Kontribusi
+
+| Anggota | Kontribusi utama |
+| --- | --- |
+| Bryan Pamungkas Prahara | ADT Linked List dan Graph; fitur blok teks dan checklist (F05); riwayat undo/redo (B04); fitur link dan backlink (F06), termasuk integrasi dan pengujiannya. |
+| Mochamad Fachri Alfaridzi | Fitur halaman (F02), pemindahan dan penghapusan halaman (F04), pencarian dan pengurutan halaman (F08), serta ADT Queue dan pencarian jalur link dengan BFS (B05). |
+| Ghina Emelia Yantes | Modul aplikasi dan input (ADT sederhana), manajemen tag (F07), analisis kata kunci (B02), pencarian prefix dengan Trie (B03) |
+| Rafel Dzinun Muhammad | ADT mesin karakter/kata dan pembacaan CSV; inisialisasi serta validasi jurnal (F01), hierarki dan statistik (F03), simpan/muat CSV (F09), dan penyimpanan terenkripsi (B06). |
+
+
 ## Fitur dan cara menggunakan
 
 | Fitur | Perintah | Cara menggunakan |
