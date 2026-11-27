@@ -33,6 +33,29 @@ NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi
 | Penyimpanan terenkripsi | `SAVE_ENCRYPTED;`, `LOAD_ENCRYPTED;` | Masukkan path folder dan kunci enkripsi sesuai prompt. Saat membuka jurnal terenkripsi, aplikasi meminta konfirmasi sebelum mengganti jurnal aktif. |
 | Jurnal baru dan keluar | `NEW;`, `QUIT;` | `NEW` meminta konfirmasi untuk mengosongkan jurnal. `QUIT` meminta konfirmasi jika ada perubahan yang belum disimpan. |
 
+### Status fitur tugas besar
+
+| Kode | Fitur | Status |
+| --- | --- | --- |
+| F00 | ADT dan modularisasi | Selesai |
+| F01 | Inisialisasi dan pembacaan konfigurasi | Selesai |
+| F02 | Manajemen halaman | Selesai |
+| F03 | Hierarki, path, dan statistik subtree | Selesai |
+| F04 | Pemindahan dan penghapusan halaman | Selesai |
+| F05 | Blok teks dan checklist | Selesai |
+| F06 | Link dan backlink | Selesai |
+| F07 | Manajemen tag | Selesai |
+| F08 | Pencarian substring dan pengurutan halaman | Selesai |
+| F09 | Simpan dan muat CSV | Selesai |
+| F10 | Bantuan, jurnal baru, dan keluar | Selesai |
+| B01 | Git best practice | Selesai |
+| B02 | Analisis kata kunci | Selesai |
+| B03 | Pencarian prefix dengan Trie | Selesai |
+| B04 | Undo/redo blok | Selesai |
+| B05 | Jalur link terpendek dengan BFS | Selesai |
+| B06 | Simpan/muat terenkripsi | Selesai |
+| BXX | Kreativitas | Selesai: banner ASCII, warna terminal, dan ringkasan jurnal saat startup. |
+
 Semua perintah ditulis sebagai **satu kata**, tidak peka huruf besar/kecil, dan diakhiri titik koma, misalnya `pageadd;`. Input ID memakai awalan `P` untuk halaman, `B` untuk blok, dan `T` untuk tag. Prompt teks menerima satu baris (maksimal 255 karakter). Jika perintah mengubah data, perubahan ditandai belum tersimpan.
 
 ## Memulai
@@ -75,6 +98,10 @@ Satu folder konfigurasi memuat enam berkas CSV berikut. `P0` adalah akar virtual
 
 Untuk membuat folder data sendiri, salin `sample-data/kosong` lalu gunakan path salinan tersebut saat menjalankan aplikasi. Struktur dan format CSV dapat dilihat di [sample-data/README.md](sample-data/README.md). Hindari mengubah counter ID secara manual agar ID baru tidak bentrok.
 
+## Kreativitas
+
+Selain fitur jurnal, aplikasi menampilkan banner ASCII NangorNotes, warna terminal saat dijalankan secara interaktif, dan ringkasan jumlah halaman, blok, checklist, tag, link, serta counter ID setelah konfigurasi berhasil dimuat.
+
 ## Struktur data
 
 Workspace menyimpan satu salinan data jurnal aktif dan menghubungkan setiap jenis data dengan ADT yang sesuai. Struktur berikut mendukung operasi halaman, pencarian relasi, pengurutan blok, dan riwayat perubahan.
@@ -99,14 +126,14 @@ Source aplikasi dan ADT berada di `src/`. Driver untuk menguji modul secara terp
 make run-driver DRIVER=drivers/tree_driver.c
 ```
 
-Ganti nama file dengan driver yang ingin dijalankan. Daftar driver dan cara menjalankannya dijelaskan di [drivers/README.md](drivers/README.md).
+Ganti nama file dengan driver yang ingin dijalankan, misalnya `make run-driver DRIVER=drivers/block_driver.c` untuk ADT Block. `make driver DRIVER=drivers/block_driver.c` hanya mengompilasi driver; binary berada di `bin/drivers/`. Daftar driver dan cara menjalankannya dijelaskan di [drivers/README.md](drivers/README.md).
 
 ## Struktur repositori
 
 ```text
 .
 ├── assets/
-│   └── notiown-logo.svg      # Logo monogram N
+│   └── notiown-logo.svg      # Logo program
 ├── Makefile
 ├── README.md
 ├── doc/
