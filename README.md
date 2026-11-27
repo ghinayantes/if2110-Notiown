@@ -156,7 +156,6 @@ Ganti nama file dengan driver yang ingin dijalankan, misalnya `make run-driver D
 ├── Makefile
 ├── README.md
 ├── doc/
-│   └── F06.md
 ├── drivers/                 # Driver ADT dan fitur
 ├── sample-data/
 │   ├── jurnal/              # Jurnal contoh
