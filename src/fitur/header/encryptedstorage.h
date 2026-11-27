@@ -31,4 +31,23 @@ boolean saveEncryptedWorkspace(
     const uint32_t key[4]
 );
 
+/* Membaca dan mendekripsi satu file .csv.enc ke RAM.
+   index mengikuti urutan enam file pada SAVE.
+   Pemanggil wajib free(*buffer) setelah selesai. */
+boolean decryptCSVToMemory(
+    const char *folder,
+    int index,
+    const uint32_t key[4],
+    char **buffer,
+    size_t *length
+);
+
+/* Memuat enam file terenkripsi.
+   Workspace aktif hanya diganti jika seluruh LOAD berhasil. */
+boolean loadEncryptedWorkspace(
+    const char *folder,
+    Workspace *workspace,
+    const uint32_t key[4]
+);
+
 #endif
