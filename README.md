@@ -31,8 +31,8 @@ NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi
 | Anggota | Kontribusi utama |
 | --- | --- |
 | Bryan Pamungkas Prahara | ADT Linked List dan Graph; fitur blok teks dan checklist (F05); riwayat undo/redo (B04); fitur link dan backlink (F06), termasuk integrasi dan pengujiannya. |
-| Mochamad Fachri Alfaridzi | Fitur halaman (F02), pemindahan dan penghapusan halaman (F04), pencarian dan pengurutan halaman (F08), serta ADT Queue dan pencarian jalur link dengan BFS (B05). |
-| Ghina Emelia Yantes | Modul aplikasi dan input (ADT sederhana), manajemen tag (F07), analisis kata kunci (B02), pencarian prefix dengan Trie (B03) |
+| Mochamad Fachri Alfaridzi | ADT Tree; fitur halaman (F02), pemindahan dan penghapusan halaman (F04), pencarian dan pengurutan halaman (F08), serta ADT Queue dan pencarian jalur link dengan BFS (B05). |
+| Ghina Emelia Yantes | ADT sederhana (String, ID, counter ID, Page, Block, Tag, statistik halaman) dan ADT Multilist; program utama serta modul input dan tampilan terminal; manajemen tag (F07); perintah umum (F10); analisis kata kunci (B02); pencarian prefix dengan Trie (B03); kreativitas berupa banner ASCII, warna terminal, dan ringkasan jurnal (BXX). |
 | Rafel Dzinun Muhammad | ADT mesin karakter/kata dan pembacaan CSV; inisialisasi serta validasi jurnal (F01), hierarki dan statistik (F03), simpan/muat CSV (F09), dan penyimpanan terenkripsi (B06). |
 
 
@@ -66,7 +66,7 @@ NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi
 | F07 | Manajemen tag | Selesai |
 | F08 | Pencarian substring dan pengurutan halaman | Selesai |
 | F09 | Simpan dan muat CSV | Selesai |
-| F10 | Bantuan, jurnal baru, dan keluar | Selesai |
+| F10 | Perintah umum | Selesai |
 | B01 | Git best practice | Selesai |
 | B02 | Analisis kata kunci | Selesai |
 | B03 | Pencarian prefix dengan Trie | Selesai |
@@ -75,7 +75,7 @@ NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi
 | B06 | Simpan/muat terenkripsi | Selesai |
 | BXX | Kreativitas | Selesai: banner ASCII, warna terminal, dan ringkasan jurnal saat startup. |
 
-Semua perintah ditulis sebagai **satu kata**, tidak peka huruf besar/kecil, dan diakhiri titik koma, misalnya `pageadd;`. Input ID memakai awalan `P` untuk halaman, `B` untuk blok, dan `T` untuk tag. Prompt teks menerima satu baris (maksimal 255 karakter). Jika perintah mengubah data, perubahan ditandai belum tersimpan.
+Semua perintah ditulis sebagai **satu kata**, tidak peka huruf besar/kecil, dan diakhiri titik koma, misalnya `pageadd;`. Input ID memakai awalan `P` untuk halaman, `B` untuk blok, dan `T` untuk tag. Prompt teks menerima satu baris (maksimal 256 karakter). Jika perintah mengubah data, perubahan ditandai belum tersimpan.
 
 ## Memulai
 
@@ -111,11 +111,53 @@ Satu folder konfigurasi memuat enam berkas CSV berikut. `P0` adalah akar virtual
 | `workspace.csv` | Versi skema dan counter ID berikutnya. |
 | `pages.csv` | ID halaman, judul, dan relasi parent. |
 | `blocks.csv` | Blok halaman: tipe, teks, posisi, serta status checklist. |
-| `links.csv` | Link berarah ant halaman. |
+| `links.csv` | Link berarah antarhalaman. |
 | `tags.csv` | Daftar tag. |
 | `page_tags.csv` | Relasi halaman dengan tag. |
 
 Untuk membuat folder data sendiri, salin `sample-data/kosong` lalu gunakan path salinan tersebut saat menjalankan aplikasi. Struktur dan format CSV dapat dilihat di [sample-data/README.md](sample-data/README.md). Hindari mengubah counter ID secara manual agar ID baru tidak bentrok.
+
+## Penyimpanan terenkripsi
+
+`SAVE_ENCRYPTED` dan `LOAD_ENCRYPTED` menyimpan dan memuat jurnal yang sama dengan `SAVE` dan `LOAD`, tetapi isi keenam CSV dienkripsi. `SAVE` dan `LOAD` biasa tetap tersedia.
+
+```text
+notiown > SAVE_ENCRYPTED;
+Masukkan folder konfigurasi:
+>>> data/rahasia;
+Masukkan kunci enkripsi:
+>>> KunciFrod2026;
+Jurnal terenkripsi berhasil disimpan ke data/rahasia.
+```
+
+`LOAD_ENCRYPTED` meminta folder dan kunci dengan cara yang sama, menampilkan jumlah halaman, blok, dan tag yang terbaca, lalu meminta konfirmasi sebelum mengganti jurnal aktif.
+
+### Cara kerja
+
+1. **Kunci.** Kunci berupa satu kata (tanpa spasi) yang diakhiri `;`. Kunci diubah menjadi kunci 128 bit, yaitu empat bilangan 32 bit, dengan hash FNV-1a. Setiap bagian memakai nilai awal yang berbeda. Setelah kunci 128 bit terbentuk, buffer teks kunci diisi nol. Kunci tidak pernah ditulis ke file mana pun.
+2. **Serialisasi di memori.** Setiap tabel diubah menjadi teks CSV di RAM memakai penulis CSV yang sama dengan `SAVE`, tanpa membuat file sementara.
+3. **Enkripsi.** Teks CSV dienkripsi dengan algoritma XTEA (blok 64 bit, kunci 128 bit, 32 putaran) dalam mode CTR. Nonce 64 bit dibaca dari `/dev/urandom`, dan setiap file mendapat nonce sendiri. Nilai `nonce + i` dienkripsi dengan XTEA untuk menghasilkan keystream blok ke-`i`, lalu keystream di-XOR dengan teks CSV. Karena mode CTR simetris, dekripsi memakai operasi yang sama.
+4. **Pemeriksaan isi.** Sebelum dienkripsi, checksum FNV-1a 32 bit dihitung dari teks CSV asli. Saat dekripsi, checksum dihitung ulang dan dibandingkan. Kunci yang salah atau file yang rusak menghasilkan checksum berbeda, sehingga pemuatan ditolak.
+5. **Penulisan file.** Hasilnya ditulis ke file bernama asli ditambah `.enc`, misalnya `pages.csv.enc`. Folder dibuat jika belum ada.
+
+Setiap file `.enc` memiliki format berikut:
+
+| Bagian | Ukuran | Isi |
+| --- | --- | --- |
+| Penanda | 4 byte | Teks `NENC` |
+| Nonce | 8 byte | Nonce XTEA-CTR (big-endian) |
+| Checksum | 4 byte | FNV-1a dari CSV asli (big-endian) |
+| Data | sisa file | CSV terenkripsi, panjangnya sama dengan CSV asli |
+
+### Penjelasan Enkripsi
+
+`LOAD_ENCRYPTED` mendekripsi setiap file di RAM, lalu membacanya dengan pembaca dan validasi yang sama seperti `LOAD`. Urutannya `workspace`, `pages`, `tags`, `blocks`, `links`, lalu `page_tags`, supaya halaman dan tag sudah ada sebelum relasinya dibaca. Semua data dimuat ke workspace sementara. Jurnal aktif baru diganti setelah keenam file valid dan pengguna menjawab `Y`. Jika penanda tidak cocok, kunci salah, checksum berbeda, atau data tidak valid, program menampilkan `LOAD_ENCRYPTED gagal: folder, kunci, atau data tidak valid.` dan jurnal aktif tetap dipakai.
+
+### Catatan penggunaan
+
+- Simpan jurnal terenkripsi di folder terpisah dari folder konfigurasi biasa, misalnya `data/rahasia`.
+- Kunci tidak dapat dipulihkan. Tanpa kunci yang sama, isi jurnal tidak dapat dibaca kembali.
+- Checksum FNV-1a berfungsi untuk mendeteksi kunci yang salah dan kerusakan file, bukan sebagai tanda tangan kriptografis. Fitur ini dirancang agar catatan tidak mudah dibaca orang lain, bukan sebagai pengganti alat enkripsi profesional.
 
 ## Kreativitas
 
@@ -134,6 +176,7 @@ Workspace menyimpan satu salinan data jurnal aktif dan menghubungkan setiap jeni
 | **Stack undo dan redo** | Dua stack menyimpan snapshot blok dan posisinya; stack berada di memori selama sesi berjalan. | Membatalkan atau menerapkan kembali edit teks, perpindahan blok, dan perubahan status checklist. Riwayat tidak disimpan ke CSV. |
 | **Counter ID** | Counter berikutnya untuk halaman (`P`), blok (`B`), dan tag (`T`). | Membuat ID baru tetap unik dan berurutan. Nilai counter disimpan di `workspace.csv`. |
 | **Queue** | Antrean FIFO sementara yang digunakan saat penelusuran graph. | Mendukung penelusuran breadth-first untuk mencari jalur link terpendek. Queue dibuat dan dibersihkan selama operasi, bukan disimpan sebagai data jurnal. |
+| **Trie** | Prefix tree dari judul halaman atau nama tag dalam huruf kecil; tiap node menyimpan anak pertama, saudara berikutnya, dan data yang kuncinya berakhir di node itu. | Mendukung `SEARCH_PAGE` dan `SEARCH_TAG`. Trie dibangun dari data terbaru setiap kali perintah dijalankan, lalu dibebaskan. |
 
 Secara ringkas, halaman dan blok disimpan sebagai record terpisah lalu dirujuk oleh tree/list; link serta relasi tag memiliki struktur khusus agar mudah ditelusuri dari kedua arah. Saat menyimpan jurnal, data aktif diserialisasi ke enam CSV di atas.
 
