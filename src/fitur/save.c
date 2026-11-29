@@ -1,8 +1,6 @@
 #include "fitur/header/save.h"
 #include "adt/header/sederhana/idcounter.h"
 #include <sys/stat.h>
-#include <unistd.h>
-#include <errno.h>
 #define SAVE_PATH_SIZE 1024
 #define SAVE_FILE_COUNT 6
 
@@ -281,7 +279,7 @@ static void cleanupSaveFolder(const char *path, int createdCount) {
         }
     }
 
-    rmdir(path);
+    remove(path);
 }
 
 boolean saveWorkspaceToFolder(const char *path, Workspace *workspace) {
@@ -300,8 +298,7 @@ boolean saveWorkspaceToFolder(const char *path, Workspace *workspace) {
     if (mkdir(path, 0700) == 0) {
         newFolder = true;
     } else {
-        if (errno != EEXIST ||
-            stat(path, &info) != 0 ||
+        if (stat(path, &info) != 0 ||
             !S_ISDIR(info.st_mode)) {
             return false;
         }

@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
-#include <errno.h>
 #include <stdint.h>
 
 #define ENCRYPTED_FILE_COUNT 6
@@ -156,8 +155,7 @@ static boolean ensureDirectory(const char *path) {
         return true;
     }
 
-    return errno == EEXIST &&
-           stat(path, &info) == 0 &&
+    return stat(path, &info) == 0 &&
            S_ISDIR(info.st_mode);
 }
 
@@ -370,9 +368,12 @@ boolean decryptCSVToMemory(
 
     file = fopen(filename, "rb");
     if (file == NULL) {
-        if (errno == ENOENT) {
+        struct stat info;
+
+        if (stat(filename, &info) != 0) {
             return b06Fail(B06_FILE_MISSING);
         }
+
         return b06Fail(B06_FILE_READ_ERROR);
     }
 
