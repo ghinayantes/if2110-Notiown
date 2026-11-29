@@ -50,4 +50,22 @@ boolean loadEncryptedWorkspace(
     const uint32_t key[4]
 );
 
+typedef enum {
+    B06_OK,
+    B06_INVALID_ARGUMENT,
+    B06_FOLDER_ERROR,
+    B06_MEMORY_ERROR,
+    B06_SERIALIZE_ERROR,
+    B06_RANDOM_ERROR,
+    B06_ENCRYPT_ERROR,
+    B06_FILE_WRITE_ERROR,
+    B06_FILE_MISSING,
+    B06_FILE_READ_ERROR,
+    B06_FILE_FORMAT_ERROR,
+    B06_KEY_OR_CORRUPT,
+    B06_CSV_ERROR
+} B06Error;
+
+B06Error getB06Error(void);
+
 #endif

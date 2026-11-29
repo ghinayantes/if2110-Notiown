@@ -64,8 +64,31 @@ boolean commandSaveEncrypted(Workspace *workspace) {
         return false;
     }
 
+
     if (!saveEncryptedWorkspace(path, workspace, key)) {
-        puts("SAVE_ENCRYPTED gagal.");
+        switch (getB06Error()) {
+            case B06_FOLDER_ERROR:
+                puts("SAVE_ENCRYPTED gagal: folder tujuan tidak dapat dibuat atau path terlalu panjang.");
+                break;
+            case B06_FILE_WRITE_ERROR:
+                puts("SAVE_ENCRYPTED gagal: file terenkripsi tidak dapat ditulis.");
+                break;
+            case B06_MEMORY_ERROR:
+                puts("SAVE_ENCRYPTED gagal: memori tidak cukup.");
+                break;
+            case B06_SERIALIZE_ERROR:
+                puts("SAVE_ENCRYPTED gagal: data jurnal tidak dapat diserialisasi.");
+                break;
+            case B06_RANDOM_ERROR:
+                puts("SAVE_ENCRYPTED gagal: gagal menghasilkan nonce.");
+                break;
+            case B06_ENCRYPT_ERROR:
+                puts("SAVE_ENCRYPTED gagal: proses enkripsi gagal.");
+                break;
+            default:
+                puts("SAVE_ENCRYPTED gagal: input atau konfigurasi tidak valid.");
+                break;
+        }
         return false;
     }
 
@@ -99,7 +122,30 @@ boolean commandLoadEncrypted(Workspace *workspace) {
     }
 
     if (!loadEncryptedWorkspace(path, &temp, key)) {
-        puts("LOAD_ENCRYPTED gagal: folder, kunci, atau data tidak valid.");
+        switch (getB06Error()) {
+            case B06_FILE_MISSING:
+                puts("LOAD_ENCRYPTED gagal: file konfigurasi terenkripsi tidak lengkap.");
+                break;
+            case B06_FILE_READ_ERROR:
+                puts("LOAD_ENCRYPTED gagal: file terenkripsi tidak dapat dibaca.");
+                break;
+            case B06_FILE_FORMAT_ERROR:
+                puts("LOAD_ENCRYPTED gagal: format file terenkripsi tidak valid.");
+                break;
+            case B06_KEY_OR_CORRUPT:
+                puts("LOAD_ENCRYPTED gagal: kunci salah atau data rusak.");
+                break;
+            case B06_CSV_ERROR:
+                puts("LOAD_ENCRYPTED gagal: data hasil dekripsi tidak valid.");
+                break;
+            case B06_MEMORY_ERROR:
+                puts("LOAD_ENCRYPTED gagal: memori tidak cukup.");
+                break;
+            default:
+                puts("LOAD_ENCRYPTED gagal: konfigurasi tidak dapat dimuat.");
+                break;
+        }
+
         workspaceDestroy(&temp);
         return false;
     }
