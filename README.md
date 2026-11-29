@@ -138,7 +138,7 @@ Jurnal terenkripsi berhasil disimpan ke data/rahasia.
 2. **Serialisasi di memori.** Setiap tabel diubah menjadi teks CSV di RAM memakai penulis CSV yang sama dengan `SAVE`, tanpa membuat file sementara.
 3. **Enkripsi.** Teks CSV dienkripsi dengan algoritma XTEA (blok 64 bit, kunci 128 bit, 32 putaran) dalam mode CTR. Nonce 64 bit dibaca dari `/dev/urandom`, dan setiap file mendapat nonce sendiri. Nilai `nonce + i` dienkripsi dengan XTEA untuk menghasilkan keystream blok ke-`i`, lalu keystream di-XOR dengan teks CSV. Karena mode CTR simetris, dekripsi memakai operasi yang sama.
 4. **Pemeriksaan isi.** Sebelum dienkripsi, checksum FNV-1a 32 bit dihitung dari teks CSV asli. Saat dekripsi, checksum dihitung ulang dan dibandingkan. Kunci yang salah atau file yang rusak menghasilkan checksum berbeda, sehingga pemuatan ditolak.
-5. **Penulisan file.** Hasilnya ditulis ke file bernama asli ditambah `.enc`, misalnya `pages.csv.enc`. Folder dibuat jika belum ada.
+5. **Penulisan file.** Hasil enkripsi ditulis ke file bernama asli dengan tambahan ekstensi `.enc`, misalnya `pages.csv.enc`. Folder tujuan beserta direktori induk yang belum tersedia dibuat secara bertahap. Jika terjadi kegagalan penyimpanan, program menampilkan pesan kesalahan sesuai penyebab yang terdeteksi.
 
 Setiap file `.enc` memiliki format berikut:
 
@@ -151,7 +151,10 @@ Setiap file `.enc` memiliki format berikut:
 
 ### Penjelasan Enkripsi
 
-`LOAD_ENCRYPTED` mendekripsi setiap file di RAM, lalu membacanya dengan pembaca dan validasi yang sama seperti `LOAD`. Urutannya `workspace`, `pages`, `tags`, `blocks`, `links`, lalu `page_tags`, supaya halaman dan tag sudah ada sebelum relasinya dibaca. Semua data dimuat ke workspace sementara. Jurnal aktif baru diganti setelah keenam file valid dan pengguna menjawab `Y`. Jika penanda tidak cocok, kunci salah, checksum berbeda, atau data tidak valid, program menampilkan `LOAD_ENCRYPTED gagal: folder, kunci, atau data tidak valid.` dan jurnal aktif tetap dipakai.
+`LOAD_ENCRYPTED` mendekripsi setiap file di RAM, lalu membacanya menggunakan parser dan validasi yang sama seperti `LOAD` biasa. Proses pemuatan mengikuti urutan `workspace`, `pages`, `tags`, `blocks`, `links`, dan `page_tags` agar seluruh dependensi data terpenuhi.
+
+Seluruh data dimuat terlebih dahulu ke Workspace sementara. Jurnal aktif hanya diganti setelah keenam file berhasil dimuat dan pengguna mengonfirmasi penggantian dengan menjawab `Y`. Jika file tidak ditemukan, format file tidak valid, kunci tidak sesuai, atau data rusak, program menampilkan pesan kesalahan sesuai penyebab yang dapat dideteksi. Kegagalan proses dekripsi maupun pemuatan tidak mengubah jurnal aktif.
+
 
 ### Catatan penggunaan
 
