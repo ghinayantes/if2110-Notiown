@@ -5,7 +5,7 @@
 
 /* Panjang teks maksimal, tidak termasuk '\0'.
    Setiap buffer string dideklarasikan berukuran MAX_LEN + 1. */
-#define MAX_LEN 256
+#define MAX_LEN 1024
 #define MAX_INT 2147483647  // 32 bit
 
 /* Menyalin str2 ke str1.

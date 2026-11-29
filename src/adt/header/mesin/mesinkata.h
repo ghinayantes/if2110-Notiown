@@ -2,8 +2,9 @@
 #define MESINKATA_H
 
 #include "mesinkarakter.h"
+#include "adt/header/sederhana/string.h"
 
-#define MAX_KATA 256
+#define MAX_KATA (MAX_LEN + 1)
 
 typedef struct {
     char contents[MAX_KATA];
