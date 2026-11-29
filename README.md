@@ -75,7 +75,7 @@ NangorNotes (Notiown) adalah aplikasi jurnal berbasis terminal yang terinspirasi
 | B06 | Simpan/muat terenkripsi | Selesai |
 | BXX | Kreativitas | Selesai: banner ASCII, warna terminal, dan ringkasan jurnal saat startup. |
 
-Semua perintah ditulis sebagai **satu kata**, tidak peka huruf besar/kecil, dan diakhiri titik koma, misalnya `pageadd;`. Input ID memakai awalan `P` untuk halaman, `B` untuk blok, dan `T` untuk tag. Prompt teks menerima satu baris (maksimal 256 karakter). Jika perintah mengubah data, perubahan ditandai belum tersimpan.
+Semua perintah ditulis sebagai **satu kata**, tidak peka huruf besar/kecil, dan diakhiri titik koma, misalnya `pageadd;`. Input ID memakai awalan `P` untuk halaman, `B` untuk blok, dan `T` untuk tag. Prompt teks menerima satu baris (maksimal 1024 karakter). Jika perintah mengubah data, perubahan ditandai belum tersimpan.
 
 ## Memulai
 
