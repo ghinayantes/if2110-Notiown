@@ -13,6 +13,17 @@
 
 #define ENCRYPTED_FILE_COUNT 6
 
+static B06Error lastB06Error = B06_OK;
+
+B06Error getB06Error(void) {
+    return lastB06Error;
+}
+
+static boolean b06Fail(B06Error error) {
+    lastB06Error = error;
+    return false;
+}
+
 typedef boolean (*CSVWriter)(FILE *, const Workspace *);
 
 static const CSVWriter CSV_WRITERS[ENCRYPTED_FILE_COUNT] = {
@@ -138,13 +149,55 @@ static boolean generateNonce(uint64_t *nonce) {
     return true;
 }
 
+static boolean ensureDirectory(const char *path) {
+    struct stat info;
+
+    if (mkdir(path, 0700) == 0) {
+        return true;
+    }
+
+    return errno == EEXIST &&
+           stat(path, &info) == 0 &&
+           S_ISDIR(info.st_mode);
+}
+
+static boolean ensureDirectoryTree(const char *folder) {
+    char path[1024];
+    size_t i;
+
+    if (folder == NULL || folder[0] == '\0') {
+        return false;
+    }
+
+    for (i = 0; folder[i] != '\0'; i++) {
+        if (i >= sizeof(path) - 1) {
+            return false;
+        }
+
+        path[i] = folder[i];
+
+        if (path[i] == '/' && i > 0 && path[i - 1] != '/') {
+            path[i] = '\0';
+
+            if (!ensureDirectory(path)) {
+                return false;
+            }
+
+            path[i] = '/';
+        }
+    }
+
+    path[i] = '\0';
+    return ensureDirectory(path);
+}
+
 boolean saveEncryptedWorkspace(
     const char *folder,
     const Workspace *workspace,
     const uint32_t key[4]
 ) {
+    lastB06Error = B06_OK;
     char filename[1024];
-    struct stat info;
     FILE *file;
     char *plain = NULL;
     uint8_t *cipher = NULL;
@@ -157,15 +210,11 @@ boolean saveEncryptedWorkspace(
 
     if (folder == NULL || workspace == NULL || key == NULL ||
         folder[0] == '\0') {
-        return false;
+        return b06Fail(B06_INVALID_ARGUMENT);
     }
 
-    if (mkdir(folder, 0700) != 0) {
-        if (errno != EEXIST ||
-            stat(folder, &info) != 0 ||
-            !S_ISDIR(info.st_mode)) {
-            return false;
-        }
+    if (!ensureDirectoryTree(folder)) {
+        return b06Fail(B06_FOLDER_ERROR);
     }
 
     for (i = 0; i < ENCRYPTED_FILE_COUNT; i++) {
@@ -174,19 +223,19 @@ boolean saveEncryptedWorkspace(
         length = 0;
 
         if (!serializeCSVToMemory(workspace, i, &plain, &length)) {
-            return false;
+            return b06Fail(B06_SERIALIZE_ERROR);
         }
 
         cipher = malloc(length == 0 ? 1 : length);
         if (cipher == NULL) {
             free(plain);
-            return false;
+            return b06Fail(B06_MEMORY_ERROR);
         }
 
         if (!generateNonce(&nonce)) {
             free(cipher);
             free(plain);
-            return false;
+            return b06Fail(B06_RANDOM_ERROR);
         }
 
         checksum = checksum32((const uint8_t *)plain, length);
@@ -199,7 +248,7 @@ boolean saveEncryptedWorkspace(
                 nonce)) {
             free(cipher);
             free(plain);
-            return false;
+            return b06Fail(B06_ENCRYPT_ERROR);
         }
 
         pathLength = snprintf(
@@ -213,14 +262,14 @@ boolean saveEncryptedWorkspace(
         if (pathLength < 0 || pathLength >= (int)sizeof(filename)) {
             free(cipher);
             free(plain);
-            return false;
+            return b06Fail(B06_FOLDER_ERROR);
         }
 
         file = fopen(filename, "wb");
         if (file == NULL) {
             free(cipher);
             free(plain);
-            return false;
+            return b06Fail(B06_FILE_WRITE_ERROR);
         }
 
         success =
@@ -237,7 +286,7 @@ boolean saveEncryptedWorkspace(
         free(plain);
 
         if (!success) {
-            return false;
+            return b06Fail(B06_FILE_WRITE_ERROR);
         }
     }
 
@@ -285,6 +334,7 @@ boolean decryptCSVToMemory(
     char **buffer,
     size_t *length
 ) {
+    lastB06Error = B06_OK;
     char filename[1024];
     char magic[4];
     FILE *file;
@@ -299,7 +349,7 @@ boolean decryptCSVToMemory(
     if (folder == NULL || key == NULL ||
         buffer == NULL || length == NULL ||
         index < 0 || index >= ENCRYPTED_FILE_COUNT) {
-        return false;
+        return b06Fail(B06_INVALID_ARGUMENT);
     }
 
     *buffer = NULL;
@@ -315,16 +365,20 @@ boolean decryptCSVToMemory(
 
     if (pathLength < 0 ||
         pathLength >= (int)sizeof(filename)) {
-        return false;
+        return b06Fail(B06_FILE_FORMAT_ERROR);
     }
 
     file = fopen(filename, "rb");
     if (file == NULL) {
-        return false;
+        if (errno == ENOENT) {
+            return b06Fail(B06_FILE_MISSING);
+        }
+        return b06Fail(B06_FILE_READ_ERROR);
     }
 
     valid = false;
     data = NULL;
+    lastB06Error = B06_FILE_READ_ERROR;
 
     if (fseek(file, 0, SEEK_END) != 0) {
         goto cleanup;
@@ -333,6 +387,7 @@ boolean decryptCSVToMemory(
     fileSize = ftell(file);
 
     if (fileSize < 16) {
+        lastB06Error = B06_FILE_FORMAT_ERROR;
         goto cleanup;
     }
 
@@ -345,6 +400,7 @@ boolean decryptCSVToMemory(
         magic[1] != 'E' ||
         magic[2] != 'N' ||
         magic[3] != 'C') {
+        lastB06Error = B06_FILE_FORMAT_ERROR;
         goto cleanup;
     }
 
@@ -361,6 +417,7 @@ boolean decryptCSVToMemory(
 
     data = malloc(dataLength + 1);
     if (data == NULL) {
+        lastB06Error = B06_MEMORY_ERROR;
         goto cleanup;
     }
 
@@ -374,11 +431,13 @@ boolean decryptCSVToMemory(
     }
 
     if (checksum32(data, dataLength) != storedChecksum) {
+        lastB06Error = B06_KEY_OR_CORRUPT;
         goto cleanup;
     }
 
     for (size_t i = 0; i < dataLength; i++) {
         if (data[i] == '\0') {
+            lastB06Error = B06_FILE_FORMAT_ERROR;
             goto cleanup;
         }
     }
@@ -399,7 +458,12 @@ cleanup:
             *buffer = NULL;
             *length = 0;
         }
+        lastB06Error = B06_FILE_READ_ERROR;
         valid = false;
+    }
+
+    if (valid) {
+        lastB06Error = B06_OK;
     }
 
     return valid;
@@ -455,6 +519,7 @@ boolean loadEncryptedWorkspace(
     Workspace *workspace,
     const uint32_t key[4]
 ) {
+    lastB06Error = B06_OK;
     Workspace temp;
     Workspace old;
     char *buffer;
@@ -466,11 +531,11 @@ boolean loadEncryptedWorkspace(
 
     if (folder == NULL || workspace == NULL ||
         key == NULL) {
-        return false;
+        return b06Fail(B06_INVALID_ARGUMENT);
     }
 
     if (!workspaceInit(&temp)) {
-        return false;
+        return b06Fail(B06_MEMORY_ERROR);
     }
 
     for (i = 0; i < ENCRYPTED_FILE_COUNT; i++) {
@@ -490,7 +555,7 @@ boolean loadEncryptedWorkspace(
         if (stream == NULL) {
             free(buffer);
             workspaceDestroy(&temp);
-            return false;
+            return b06Fail(B06_MEMORY_ERROR);
         }
 
         valid = loadCSVStream(
@@ -505,13 +570,13 @@ boolean loadEncryptedWorkspace(
 
         if (!valid) {
             workspaceDestroy(&temp);
-            return false;
+            return b06Fail(B06_CSV_ERROR);
         }
     }
 
     old = *workspace;
     *workspace = temp;
     workspaceDestroy(&old);
-
+    lastB06Error = B06_OK;
     return true;
 }
