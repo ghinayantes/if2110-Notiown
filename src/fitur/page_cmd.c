@@ -56,10 +56,15 @@ boolean commandPageTitle(Workspace *workspace) {
         printf("Judul tidak dapat diubah: halaman P%d tidak ditemukan.\n", id.angka);
         return false;
     }
-    if (!promptText("Masukkan judul baru:", title) || !setPageTitle(page, title)) {
+    if (!promptText("Masukkan judul baru:", title) || !isTitleValid(title)) {
         printf("Judul tidak dapat diubah: judul kosong atau lebih dari %d karakter.\n", MAX_LEN);
         return false;
     }
+    if (strequal(getPageTitle(page), title)) {
+        printf("Judul halaman P%d tidak berubah.\n", id.angka);
+        return false;
+    }
+    setPageTitle(page, title);
     printf("Judul halaman P%d berhasil diubah.\n", id.angka);
     return true;
 }

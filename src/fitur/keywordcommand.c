@@ -28,11 +28,13 @@ static boolean addKeyword(KeywordContext *ctx, const char *word) {
 
     if (ctx->wordCount == ctx->capacity) {
         int newCapacity = ctx->capacity == 0 ? 16 : ctx->capacity * 2;
-        KeywordEntry *newEntries = realloc(ctx->entries, (size_t)newCapacity * sizeof *newEntries);
+        KeywordEntry *newEntries = malloc((size_t)newCapacity * sizeof *newEntries);
         if (newEntries == NULL) {
             ctx->allocationFailed = true;
             return false;
         }
+        for (i = 0; i < ctx->wordCount; i++) newEntries[i] = ctx->entries[i];
+        free(ctx->entries);
         ctx->entries = newEntries;
         ctx->capacity = newCapacity;
     }

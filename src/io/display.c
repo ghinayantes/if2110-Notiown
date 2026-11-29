@@ -1,10 +1,10 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "io/header/display.h"
+#include "adt/header/sederhana/string.h"
 
 #include <stdio.h>
-#include <string.h>
-#include <unistd.h>
+#include <sys/stat.h>
 
 #define RESET "\033[0m"
 #define BOLD "\033[1m"
@@ -20,8 +20,11 @@
 
 static const char *paint(const char *code) {
     static int useColor = -1;
+    struct stat info;
 
-    if (useColor == -1) useColor = isatty(STDOUT_FILENO);
+    if (useColor == -1) {
+        useColor = fstat(fileno(stdout), &info) == 0 && S_ISCHR(info.st_mode);
+    }
     return useColor ? code : "";
 }
 
@@ -63,7 +66,7 @@ void printBanner(void) {
 }
 
 static void printBorder(const char *left, const char *right, const char *title) {
-    int titleLen = (title == NULL) ? 0 : (int)strlen(title) + 2;
+    int titleLen = (title == NULL) ? 0 : strlength(title) + 2;
     int i;
 
     printf("%s%s─", paint(CYAN), left);
@@ -74,7 +77,7 @@ static void printBorder(const char *left, const char *right, const char *title) 
 
 static void printRow(const char *label, const char *value, const char *valueColor) {
     char shown[VALUE_WIDTH + 1];
-    size_t length = strlen(value);
+    int length = strlength(value);
 
     if (length > VALUE_WIDTH) {
         snprintf(shown, sizeof(shown), "%.*s...", VALUE_WIDTH - 3, value);
