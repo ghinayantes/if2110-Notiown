@@ -73,11 +73,11 @@ typedef struct {
 
 static void cetakBaris(TreeNode *node, int level, void *context) {
     Tampilan *t = context;
-    char baris[128];
+    int panjang = strlength(t->buffer);
     const char *judul = (node->page != NULL) ? node->page->title : "Workspace";
 
-    snprintf(baris, sizeof baris, "%*s[P%d] %s\n", level * 2, "", node->pageId, judul);
-    strncat(t->buffer, baris, sizeof t->buffer - strlen(t->buffer) - 1);
+    snprintf(t->buffer + panjang, sizeof t->buffer - panjang,
+             "%*s[P%d] %s\n", level * 2, "", node->pageId, judul);
 }
 
 static struct Page anomali = {"Jurnal Anomali"};
@@ -284,7 +284,7 @@ static void testPreorder(void) {
 
     t.buffer[0] = '\0';
     preorderTree(tree, 0, cetakBaris, &t);
-    cek("tampilan TREE P0 sesuai contoh spek", strcmp(t.buffer, harap) == 0);
+    cek("tampilan TREE P0 sesuai contoh spek", strequal(t.buffer, harap));
     printf("%s", t.buffer);
     clearTree(&tree);
 }
